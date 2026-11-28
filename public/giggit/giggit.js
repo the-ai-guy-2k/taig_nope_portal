@@ -320,6 +320,36 @@ function buildForms() {
   $('curr-xcd').classList.toggle('active', displayCurrency === 'XCD');
   $('curr-usd').classList.toggle('active', displayCurrency === 'USD');
   pricingChanged();
+  renderCategoryGrid();
+}
+
+/* ---- Home with categories (engine-match reskin): the customer home
+   is a tile grid, like the demo's home screen. A tap picks the
+   service in the form below and jumps to the title. Our own tiles,
+   Giggit colours — no lifted assets. */
+function renderCategoryGrid() {
+  const grid = $('category-grid');
+  if (!grid || !meta) return;
+  const palette = ['#EAF6DF', '#FFF6E8', '#E8F5E9', '#FDF2F2', '#EFF8E6', '#FFF3E0'];
+  grid.innerHTML = (meta.categories || []).map((c, i) => {
+    const range = meta.priceGuide && meta.priceGuide[c];
+    return '<button type="button" class="cat-tile" data-cat="' + esc(c) + '" style="background:' + palette[i % palette.length] + '" onclick="pickCategory(\'' + esc(c) + '\')"><span class="cat-name">' + esc(c) + '</span><span class="cat-hint">' + (range ? 'EC$' + range[0] + '–' + range[1] + ' guide' : 'Tap to pick') + '</span></button>';
+  }).join('');
+}
+
+function pickCategory(cat) {
+  const sel = $('gig-category');
+  if (sel) sel.value = cat;
+  const range = meta && meta.priceGuide && meta.priceGuide[cat];
+  const hint = $('price-hint');
+  if (hint) {
+    hint.textContent = range
+      ? 'Suggested for ' + cat + ' in Castries: EC$' + range[0] + ' – EC$' + range[1] + ' (guide only).'
+      : '';
+  }
+  document.querySelectorAll('.cat-tile').forEach((t) => t.classList.toggle('picked', t.dataset.cat === cat));
+  const title = $('gig-title');
+  if (title) title.focus();
 }
 
 function pricingChanged() {
@@ -559,6 +589,20 @@ async function renderAdmin() {
   } catch (err) {
     settings = null;
   }
+  /* Earnings + heat map (engine-match): operator-only endpoints, so a
+     missing token leaves these cards with a plain hint, not an error. */
+  let earnings = null;
+  try {
+    earnings = await api('/api/giggit/earnings');
+  } catch (err) {
+    earnings = null;
+  }
+  let heat = null;
+  try {
+    heat = await api('/api/giggit/heatmap');
+  } catch (err) {
+    heat = null;
+  }
   const cats = (meta && meta.categories) || [];
   let rows = adminGigs.slice();
   if (adminFilter.status) rows = rows.filter((g) => g.status === adminFilter.status);
@@ -597,7 +641,21 @@ async function renderAdmin() {
     + '<div class="row"><div><label>Emergency number</label><input type="tel" id="sos-phone" maxlength="40" value="' + esc(settings && settings.sosPhone ? settings.sosPhone : '') + '" placeholder="+1 758 …"></div>'
     + '<div><label>Label</label><input type="text" id="sos-label" maxlength="60" value="' + esc(settings && settings.sosLabel ? settings.sosLabel : 'Giggit emergency contact') + '"></div></div>'
     + '<p><button class="btn small leaf" type="button" onclick="saveSosSettings()">Save SOS contact</button></p>'
-    + '<div id="sos-msg" class="msg"></div></div>';
+    + '<div id="sos-msg" class="msg"></div></div>'
+    + '<div class="card"><h3>Earnings (simulated)</h3>'
+    + (earnings
+      ? '<p class="meta">Simulated money — no real money moves in this test build.</p>'
+        + '<p>Total earned: <b>' + esc(moneyEC(earnings.totals.earnedEC)) + '</b> • Commission: ' + esc(moneyEC(earnings.totals.feesEC)) + ' • Gigs completed: ' + earnings.totals.gigsCompleted + '</p>'
+        + (earnings.byMonth.length ? earnings.byMonth.map((m) => '<p><b>' + esc(m.month) + '</b> — earned ' + esc(moneyEC(m.earnedEC)) + ', fees ' + esc(moneyEC(m.feesEC)) + ', ' + m.gigsCompleted + ' gig' + (m.gigsCompleted === 1 ? '' : 's') + '</p>').join('') : '<p class="meta">No earnings yet.</p>')
+        + (earnings.byGigger.length ? '<h3>By Gigger</h3>' + earnings.byGigger.map((g) => '<p><b>' + esc(g.giggerName) + '</b> — earned ' + esc(moneyEC(g.earnedEC)) + ', fees ' + esc(moneyEC(g.feesEC)) + ', ' + g.gigsCompleted + ' gig' + (g.gigsCompleted === 1 ? '' : 's') + '</p>').join('') : '')
+      : '<p class="meta">Earnings need the operator token — save it above.</p>')
+    + '</div>'
+    + '<div class="card"><h3>Demand heat map</h3>'
+    + (heat
+      ? '<p class="meta">' + esc(heat.note) + '</p>'
+        + (heat.parishes.length ? heat.parishes.map((p) => '<p><b>' + esc(p.parish) + '</b> — ' + p.count + ' gig' + (p.count === 1 ? '' : 's') + '</p><div class="heat-bar"><div class="heat-fill" style="width:' + Math.max(4, Math.round((p.count / heat.totalGigs) * 100)) + '%"></div></div>' + p.areas.map((a) => '<p class="meta">↳ ' + esc(a.area) + ' — ' + a.count + '</p>').join('')).join('') : '<p class="meta">No gigs posted yet.</p>')
+      : '<p class="meta">Heat map needs the operator token — save it above.</p>')
+    + '</div>';
 }
 
 async function saveSosSettings() {
@@ -697,6 +755,21 @@ async function openGig(id) {
     lastActionNote = '';
   }
   html += progressSteps(g);
+  /* Live job (engine-match reskin): the demo's Call / Message row.
+     Message is the in-app chat (real). Call is a direct device call
+     to the other side's number (real) — number masking is coming
+     soon, said plainly underneath, never faked as working. */
+  const liveParty = ['accepted', 'in_progress', 'completion_requested'].includes(g.status)
+    && (isMine || (clientPhone && g.customerPhone === clientPhone) || role === 'admin');
+  if (liveParty) {
+    const links = [];
+    if ((isMine || role === 'admin') && g.customerPhone) links.push({ label: 'Call the customer', phone: g.customerPhone });
+    if (((clientPhone && g.customerPhone === clientPhone) || role === 'admin') && g.giggerPhone) links.push({ label: 'Call the Gigger', phone: g.giggerPhone });
+    html += '<div class="card live-job"><h3>Live job</h3>'
+      + '<div class="row"><button class="btn leaf" type="button" onclick="messageGig()">Message</button> '
+      + links.map((l) => '<a class="btn" href="tel:' + esc(l.phone.replace(/[^+0-9]/g, '')) + '">' + esc(l.label) + '</a>').join(' ')
+      + '</div><p class="meta">Calls are direct for now — number masking is coming soon (provider TBD, not Twilio).</p></div>';
+  }
   const sosLive = ['accepted', 'in_progress', 'completion_requested'].includes(g.status)
     && (role === 'admin' || (me && g.giggerId === me.id) || (clientPhone && g.customerPhone === clientPhone));
   if (sosLive) {
@@ -730,6 +803,17 @@ async function openGig(id) {
         ? '<br>Paid out ' + esc(moneyEC(g.escrow.payoutEC)) + ' to the Gigger, commission ' + esc(moneyEC(g.escrow.commissionEC)) + ' (' + Math.round((g.escrow.commissionRate || 0) * 100) + '%).'
         : '')
       + '</div>';
+  }
+  /* Invoice (engine-match reskin): the demo's receipt screen — job
+     total, promo, commission, payout. Simulated money, said so. */
+  if (g.status === 'released' && g.escrow) {
+    html += '<div class="card invoice"><h3>Invoice — paid via escrow (simulated)</h3>'
+      + '<p>Job: <b>' + esc(g.title) + '</b></p>'
+      + (g.priceBeforePromoEC != null ? '<p>Price before promo: ' + esc(moneyEC(g.priceBeforePromoEC)) + '<br>Promo ' + esc(g.promoCode) + ': −' + esc(moneyEC(g.discountEC)) + '</p>' : '')
+      + '<p>Job total: <b>' + esc(moneyEC(g.escrow.amountEC)) + '</b></p>'
+      + '<p>Giggit commission (' + Math.round((g.escrow.commissionRate || 0) * 100) + '%): ' + esc(moneyEC(g.escrow.commissionEC)) + '</p>'
+      + '<p>Paid to the Gigger: <b>' + esc(moneyEC(g.escrow.payoutEC)) + '</b></p>'
+      + '<p class="meta">Simulated money — no real money moves in this test build.</p></div>';
   }
   if (g.pricingMode === 'quote' && g.status === 'open') {
     html += '<h3>Quotes</h3>';
@@ -806,6 +890,7 @@ async function openGig(id) {
     html += '<div id="chat-box"><p class="meta">Loading chat…</p></div>';
   }
   html += '<div id="matches-box"><p class="meta">Finding the closest Giggers…</p></div>';
+  html += '<div id="profile-box"></div>';
   html += '<div id="edit-box"></div>';
   html += '<p><button class="btn ghost small" type="button" onclick="closeDetail()">Back to gigs</button></p></div>';
   $('gig-detail').innerHTML = html;
@@ -894,9 +979,17 @@ async function renderMatches(id) {
     if (me && data.matches[0].gigger.id === me.id && data.gig.status === 'open') {
       html += '<div class="closest-banner"><b>You are the closest Gigger for this job.</b> It came to you first — accept it above.</div>';
     }
-    html += '<h3>Closest first</h3>' + data.matches.map((m, i) =>
-      '<div class="match-row' + (m.inCurrentRing === false ? ' out-of-ring' : '') + (m.rejected ? ' passed' : '') + '"><span>' + (i + 1) + '. <b>' + esc(m.gigger.name) + '</b> — ' + esc(m.gigger.skills.join(', ')) + ' <span class="ring">RING ' + m.ring + '</span>' + (m.rejected ? ' <span class="badge">PASSED</span>' : '') + '</span>'
-      + '<span class="dist">' + (m.distanceKm != null ? m.distanceKm + ' km' : m.basis === 'same-area' ? 'same area' : m.basis === 'same-parish' ? 'same parish' : 'no location yet') + '</span></div>').join('');
+    html += '<h3>Providers near you</h3>' + data.matches.map((m, i) =>
+      '<div class="provider-card' + (m.inCurrentRing === false ? ' out-of-ring' : '') + (m.rejected ? ' passed' : '') + '">'
+      + '<div class="provider-top"><span class="avatar">' + esc((m.gigger.name || '?').trim().charAt(0).toUpperCase()) + '</span>'
+      + '<span><b>' + esc(m.gigger.name) + '</b> <span class="ring">RING ' + m.ring + '</span><br>'
+      + '<span class="meta">' + esc(m.gigger.skills.join(', ')) + '</span><br>'
+      + (m.gigger.ratingAvg != null ? '<span class="stars-line">★ ' + m.gigger.ratingAvg + ' (' + m.gigger.ratingCount + ')</span> ' : '<span class="meta">No ratings yet</span> ')
+      + '<span class="dist">' + (m.distanceKm != null ? m.distanceKm + ' km away' : m.basis === 'same-area' ? 'same area' : m.basis === 'same-parish' ? 'same parish' : 'no location yet') + '</span></span></div>'
+      + '<div class="provider-actions"><button class="btn small" type="button" onclick="openGiggerInDetail(\'' + esc(m.gigger.id) + '\')">View profile</button>'
+      + (m.rejected ? ' <span class="badge">PASSED</span>' : '')
+      + (m.inCurrentRing === false ? ' <span class="meta">Ring ' + m.ring + ' — not yet their turn</span>' : '')
+      + '</div></div>').join('');
     box.innerHTML = html;
   } catch (err) {
     box.innerHTML = '';
@@ -907,6 +1000,54 @@ function closeDetail() {
   detailId = null;
   $('gig-detail').innerHTML = '';
   renderCurrentTab();
+}
+
+/* ---- Provider profile inside the gig (engine-match reskin): the
+   customer taps a provider card and the profile opens right here,
+   like the demo's profile screen — bio, ratings, certs, photos
+   count. Booking stays the engine's way: the closest Giggers accept
+   from the gig; there is no fake "book this one" button. */
+async function openGiggerInDetail(id) {
+  const box = $('profile-box');
+  if (!box) return;
+  box.innerHTML = '<p class="meta">Loading profile…</p>';
+  let data;
+  try {
+    data = await api('/api/giggit/giggers/' + encodeURIComponent(id));
+  } catch (err) {
+    box.innerHTML = '<div class="msg err" style="display:block">' + esc(err.message) + '</div>';
+    return;
+  }
+  const g = data.gigger;
+  const ratings = data.ratings || [];
+  box.innerHTML = '<div class="card provider-profile"><h3>' + esc(g.name) + ' '
+    + (g.sample ? '<span class="badge sample">SAMPLE</span>' : '')
+    + ' <span class="badge tier">LEVEL ' + g.tier + '</span>' + (g.pro ? ' <span class="badge tier">PRO</span>' : '') + '</h3>'
+    + '<div class="meta">' + esc(g.parish) + (g.area ? ' — ' + esc(g.area) : '')
+    + (g.ratingAvg != null ? ' • ★ ' + g.ratingAvg + ' (' + g.ratingCount + ' ratings)' : ' • No ratings yet')
+    + ' • ' + g.gigsCompleted + ' gigs done</div>'
+    + (g.bio ? '<p>' + esc(g.bio) + '</p>' : '<p class="meta">No bio yet.</p>')
+    + g.skills.map((s) => '<span class="tag">' + esc(s) + '</span>').join('')
+    + ((g.certifications || []).length ? '<br>' + g.certifications.map((c) => '<span class="tag cert">★ ' + esc(c.name) + (c.issuer ? ' — ' + esc(c.issuer) : '') + '</span>').join('') : '')
+    + (g.galleryCount ? '<p class="meta">' + g.galleryCount + ' work photo' + (g.galleryCount === 1 ? '' : 's') + ' on the full profile.</p>' : '')
+    + (ratings.length ? '<h3>Customer ratings</h3>' + ratings.slice(0, 3).map((r) =>
+      '<p>' + '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) + ' — ' + esc(r.gigTitle) + (r.comment ? ': ' + esc(r.comment) : '') + '</p>').join('') : '')
+    + '<p class="meta">They accept from the gig — the closest Giggers see it first.</p>'
+    + '<p><button class="btn ghost small" type="button" onclick="closeProfileBox()">Close profile</button></p></div>';
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeProfileBox() {
+  const box = $('profile-box');
+  if (box) box.innerHTML = '';
+}
+
+/* Live-job Message button: jumps to the in-app chat for this gig. */
+function messageGig() {
+  const box = $('chat-box');
+  if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const input = $('chat-input');
+  if (input) input.focus();
 }
 
 /* ---- Job progress steps (slice 4): Posted → Accepted → Arrived →
@@ -1180,6 +1321,17 @@ async function renderWallet() {
   }
   try {
     const w = await api('/api/giggit/wallet/' + encodeURIComponent(whoAmI));
+    /* Earnings by month (engine-match): the operator-only breakdown
+       for this Gigger, plus a jump to the full report in Admin view. */
+    let earnHtml = '';
+    try {
+      const e = await api('/api/giggit/earnings/' + encodeURIComponent(whoAmI));
+      earnHtml = '<h3>Earnings by month</h3><p class="meta">Simulated money — no real money moves in this test build.</p>'
+        + (e.byMonth.length ? e.byMonth.map((m) => '<p><b>' + esc(m.month) + '</b> — earned ' + esc(moneyEC(m.earnedEC)) + ', fees ' + esc(moneyEC(m.feesEC)) + ', ' + m.gigsCompleted + ' gig' + (m.gigsCompleted === 1 ? '' : 's') + '</p>').join('') : '<p class="meta">No earnings yet.</p>')
+        + '<p><a href="#" onclick="setRole(\'admin\'); return false;">Full earnings report — Admin view</a></p>';
+    } catch (err) {
+      earnHtml = '<p class="meta">Earnings breakdown needs the operator token — ask the operator, or save it in the Admin view.</p>';
+    }
     el.innerHTML = '<div class="card"><h3>' + esc(w.gigger.name) + ' — Giggit Wallet</h3>'
       + '<div class="meta">Simulated ledger — no real money moves in this test build.</div>'
       + '<div class="price">' + esc(moneyEC(w.availableEC)) + ' <small>available</small></div>'
@@ -1187,6 +1339,7 @@ async function renderWallet() {
       + (w.entries.length ? '<h3>Ledger</h3>' + w.entries.map((e) =>
         '<p>' + esc(new Date(e.at).toLocaleString()) + ' — ' + esc(e.type) + ' ' + esc(moneyEC(e.amountEC)) + ' <span class="meta">' + esc(e.note || '') + '</span></p>').join('')
         : '<p>No wallet activity yet.</p>')
+      + earnHtml
       + '</div>';
   } catch (err) {
     el.innerHTML = '<div class="msg err" style="display:block">' + esc(err.message) + '</div>';
