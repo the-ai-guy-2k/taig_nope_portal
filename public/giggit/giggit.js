@@ -399,7 +399,7 @@ function renderGigs() {
   const open = gigs.filter((g) => g.status === 'open');
   const mine = whoAmI ? gigs.filter((g) => g.giggerId === whoAmI && g.status !== 'open' && g.status !== 'cancelled') : [];
   const done = gigs.filter((g) => ['released', 'completed', 'disputed'].includes(g.status));
-  let html = '';
+  let html = '<div id="notif-box-gigger"></div>';
   if (mine.length) {
     html += '<h3>My gigs</h3>' + mine.map(gigCard).join('');
   }
@@ -409,6 +409,42 @@ function renderGigs() {
     html += '<h3>Finished &amp; in escrow</h3>' + done.map(gigCard).join('');
   }
   el.innerHTML = html;
+  if (whoAmI) fillNotificationsBox('notif-box-gigger', { giggerId: whoAmI });
+}
+
+/* ---- In-app notifications inbox (demo test flow, Nov 28) ----
+   The PRETEND notification: saved on the server, so a refresh shows
+   it again. Tapping one marks it read and opens the gig. */
+async function fillNotificationsBox(boxId, who) {
+  const box = $(boxId);
+  if (!box) return;
+  try {
+    const params = new URLSearchParams();
+    if (who.giggerId) params.set('giggerId', who.giggerId);
+    if (who.customerPhone) params.set('customerPhone', who.customerPhone);
+    const data = await api('/api/giggit/notifications?' + params.toString());
+    const list = data.notifications || [];
+    let html = '<div class="card notif-box"><h3>Notifications' + (data.unreadCount ? ' <span class="badge">' + data.unreadCount + ' new</span>' : '') + '</h3>';
+    if (!list.length) {
+      html += '<p class="meta">No notifications yet — post a gig and the matched Giggers get one here. Refresh the page and it is still here.</p>';
+    } else {
+      html += list.slice(0, 10).map((n) =>
+        '<div class="notif' + (n.read ? '' : ' unread') + '"><button type="button" onclick="openNotification(\'' + esc(n.id) + '\', \'' + esc(n.gigId || '') + '\', \'' + esc(who.giggerId || '') + '\', \'' + esc(who.customerPhone || '') + '\')">' + esc(n.text) + '<br><span class="meta">' + esc(new Date(n.at).toLocaleString()) + '</span></button></div>').join('');
+    }
+    box.innerHTML = html + '</div>';
+  } catch (err) {
+    box.innerHTML = '<div class="card notif-box"><h3>Notifications</h3><p class="meta">Could not load notifications — ' + esc(err.message) + '</p></div>';
+  }
+}
+
+async function openNotification(id, gigId, giggerId, customerPhone) {
+  try {
+    await api('/api/giggit/notifications/' + encodeURIComponent(id) + '/read', {
+      method: 'POST', body: JSON.stringify({ giggerId, customerPhone }),
+    });
+  } catch (err) { /* still open the gig */ }
+  if (gigId) openGig(gigId);
+  else renderCurrentTab();
 }
 
 function renderGiggers() {
@@ -541,8 +577,9 @@ async function renderMyGigs() {
     el.innerHTML = '<div class="msg err" style="display:block">Could not load your gigs — check the connection and try again.</div>';
     return;
   }
-  el.innerHTML = '<h3>My gigs</h3>'
+  el.innerHTML = '<div id="notif-box-customer"></div><h3>My gigs</h3>'
     + (mine.length ? mine.map(gigCard).join('') : '<div class="card">No gigs under this phone yet — post one and it will show here.</div>');
+  fillNotificationsBox('notif-box-customer', { customerPhone: clientPhone });
 }
 
 function saveClientIdentity() {
@@ -748,6 +785,7 @@ async function openGig(id) {
     + (g.scheduledAt ? ' • Scheduled ' + esc(new Date(g.scheduledAt).toLocaleString()) : '') + '</div>'
     + '<div class="price">' + esc(moneyText(g)) + '</div>'
     + (g.promoCode ? '<p class="promo-line">Promo ' + esc(g.promoCode) + ': ' + esc(moneyEC(g.priceBeforePromoEC)) + ' − ' + esc(moneyEC(g.discountEC)) + ' = ' + esc(moneyEC(g.priceEC)) + '</p>' : '')
+    + paymentMethodHtml(g)
     + '<p>' + esc(g.description) + '</p>'
     + '<p><span class="status ' + esc(g.status) + '">' + esc(statusLabel(g.status)) + '</span></p>';
   if (lastActionNote) {
@@ -1050,6 +1088,59 @@ function messageGig() {
   if (input) input.focus();
 }
 
+/* ---- Fake payment card (demo test flow, Nov 28) ----
+   TEST card form on the booking review. Any numbers work; the form
+   pretends to process, then the back end saves only the last 4. */
+function paymentMethodHtml(g) {
+  if (g.paymentMethod) {
+    return '<div class="card pay-saved"><h3>Payment <span class="pay-test-badge">TEST — FAKE MONEY</span></h3>'
+      + '<p><b>TEST •••• ' + esc(g.paymentMethod.last4) + '</b> — expires ' + esc(String(g.paymentMethod.expMonth)) + '/' + esc(String(g.paymentMethod.expYear)) + (g.paymentMethod.cardholderName ? ' — ' + esc(g.paymentMethod.cardholderName) : '') + '</p>'
+      + '<p class="meta">Fake money only — no real money moves, and no real payment provider is involved.</p></div>';
+  }
+  if (g.status !== 'open') return '';
+  const isCustomer = clientPhone && g.customerPhone === clientPhone;
+  if (!isCustomer) {
+    return '<div class="card pay-saved"><h3>Payment <span class="pay-test-badge">TEST — FAKE MONEY</span></h3><p class="meta">No TEST card saved yet — the customer adds one at booking.</p></div>';
+  }
+  return '<div class="card pay-card-form"><h3>Payment <span class="pay-test-badge">TEST — FAKE MONEY</span></h3>'
+    + '<p class="meta">TEST card — any numbers work (try 1234 5678 1234 5678). Fake money only: nothing is charged, and no real payment provider is involved. Only the last 4 digits are saved.</p>'
+    + '<div id="pay-msg" class="msg"></div>'
+    + '<label for="pay-card">Card number</label><input type="text" id="pay-card" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="1234 5678 1234 5678">'
+    + '<div class="row"><div><label for="pay-exp">Expiry (MM/YY)</label><input type="text" id="pay-exp" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="12/28"></div>'
+    + '<div><label for="pay-cvv">CVV</label><input type="text" id="pay-cvv" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123"></div></div>'
+    + '<label for="pay-name">Name on card (optional)</label><input type="text" id="pay-name" maxlength="100" placeholder="Test Customer">'
+    + '<p><button class="btn leaf" type="button" id="pay-save-btn" onclick="saveTestPayment(\'' + esc(g.id) + '\')">Save TEST card</button></p></div>';
+}
+
+async function saveTestPayment(id) {
+  const btn = $('pay-save-btn');
+  const card = ($('pay-card') || {}).value || '';
+  const expParts = (($('pay-exp') || {}).value || '').split('/');
+  const expMonth = Number((expParts[0] || '').trim());
+  const expYear = Number((expParts[1] || '').trim());
+  const cvv = ($('pay-cvv') || {}).value || '';
+  const name = ($('pay-name') || {}).value || '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing TEST payment…';
+  }
+  /* The pretend processing loop: a beat of "working", then the save. */
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  try {
+    await api('/api/giggit/gigs/' + encodeURIComponent(id) + '/payment-method', {
+      method: 'POST', body: JSON.stringify({ customerPhone: clientPhone, cardNumber: card, expMonth, expYear, cvv, name }),
+    });
+    await refreshData();
+    openGig(id);
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Save TEST card';
+    }
+    showMsg('pay-msg', err.message, false);
+  }
+}
+
 /* ---- Job progress steps (slice 4): Posted → Accepted → Arrived →
    Started → Marked done → Verified → Released, like the GoferHandy
    video's customer side. Arrival is optional — a Gigger can start
@@ -1300,7 +1391,11 @@ async function registerGigger(event) {
   };
   try {
     const data = await api('/api/giggit/giggers', { method: 'POST', body: JSON.stringify(body) });
-    showMsg('reg-msg', 'Welcome in, ' + data.gigger.name + ' — you are Level 1. Pick yourself in “Testing as” to start accepting gigs.', true);
+    /* Demo test flow: signing up puts you straight in — no picker
+       needed. You are now Testing as the Gigger you just made, and
+       Find work shows the gigs you can accept. */
+    setWhoAmI(data.gigger.id);
+    showMsg('reg-msg', 'Welcome in, ' + data.gigger.name + ' — you are Level 1 and signed in as yourself. Your gigs are on Find work — accept one to start.', true);
     $('reg-form').reset();
     pendingGallery = [];
     $('gallery-previews').innerHTML = '';
@@ -1308,9 +1403,22 @@ async function registerGigger(event) {
     await refreshData();
     updateWhoAmI();
     renderGiggers();
+    /* Give the welcome a beat to read, then land on Find work — the
+       gigs this Gigger can accept. */
+    setTimeout(() => showTab('gigs'), 1600);
   } catch (err) {
     showMsg('reg-msg', err.message, false);
   }
+}
+
+/* ---- Demo test flow (Nov 28): the testing link on the landing page.
+   One tap puts you in the right view — Gigger signup or customer post.
+   Both views are reachable from the landing page, no picker needed. */
+function startDemoTest(asRole) {
+  setRole(asRole);
+  if (asRole === 'client') showTab('post');
+  else showTab('giggers');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function renderWallet() {

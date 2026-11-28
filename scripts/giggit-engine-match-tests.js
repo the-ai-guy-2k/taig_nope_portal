@@ -313,6 +313,140 @@ const checks = [
     assertEq(auth.requireRole('admin').enforced, false, 'no role is enforced — auth is dormant');
     assertEq(auth.rolePermissions('gigger').allowed.length > 0, true, 'the gigger role carries designed permissions');
   }],
+
+  /* ---- Demo test flow (Nov 28): Tee's six steps, as code tests. ---- */
+
+  ['Demo: seeded TEST giggers match a new Cleaning gig', async (port) => {
+    const all = await req(port, 'GET', '/api/giggit/giggers');
+    assertEq(all.json.giggers.length, 7, 'seven giggers in the pool (3 sample + 3 TEST + G1)');
+    const tests = all.json.giggers.filter((g) => !g.sample && g.name.endsWith('Test'));
+    assertEq(tests.length, 3, 'three seeded TEST giggers');
+    const posted = await req(port, 'POST', '/api/giggit/gigs', gigBody({ title: 'Demo clean for Tina', lat: 14.0055, lng: -60.989 }));
+    assertEq(posted.status, 201, 'demo gig post status');
+    S.demoGig = posted.json.gig.id;
+    const m = await req(port, 'GET', `/api/giggit/gigs/${S.demoGig}/matches`);
+    assert(m.json.matches.length >= 3, 'at least three Cleaning giggers match');
+    assertEq(m.json.matches[0].gigger.id, 'ggr-test1', 'Tina Test is closest — she is at the gig spot');
+    assertEq(m.json.matches[0].ring, 0, 'Tina is in ring 0 and can accept now');
+    assert(m.json.matches[0].distanceKm <= 0.1, 'Tina is effectively at the gig');
+    assert(m.json.matches.some((entry) => entry.gigger.id === 'ggr-test3'), 'Tammy Test (Cleaning) matches too');
+  }],
+
+  ['Demo: new-gig notification lands in the ring-0 inbox and survives a re-read', async (port) => {
+    const first = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test1');
+    assertEq(first.status, 200, 'notifications status');
+    const note = first.json.notifications.find((n) => n.gigId === S.demoGig);
+    assert(note, 'Tina has a notification for the demo gig');
+    assert(note.text.includes('Hey, here is a notification'), 'the note reads like Tee asked — hey, here is a notification');
+    assertEq(note.read, false, 'the note starts unread');
+    assert(first.json.unreadCount >= 1, 'unread count is at least 1');
+    const again = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test1');
+    assert(again.json.notifications.some((n) => n.id === note.id), 'a second read still shows it — it survives a refresh');
+    const tom = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test2');
+    assertEq(tom.json.notifications.filter((n) => n.gigId === S.demoGig).length, 0, 'Tom (Gardening) got nothing for a Cleaning gig');
+    const nobody = await req(port, 'GET', '/api/giggit/notifications');
+    assertEq(nobody.status, 400, 'no identity means no inbox');
+    const ghost = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-nope');
+    assertEq(ghost.status, 400, 'an unknown Gigger gets no inbox');
+  }],
+
+  ['Demo: accept and done notify the customer in the app', async (port) => {
+    const acc = await req(port, 'POST', `/api/giggit/gigs/${S.demoGig}/accept`, { giggerId: 'ggr-test1' });
+    assertEq(acc.status, 200, 'Tina accepts the demo gig');
+    let inbox = await req(port, 'GET', `/api/giggit/notifications?customerPhone=${encodeURIComponent(CUSTOMER.phone)}`);
+    assert(inbox.json.notifications.some((n) => n.type === 'accepted' && n.gigId === S.demoGig), 'the customer hears the accept in the app');
+    const arr = await req(port, 'POST', `/api/giggit/gigs/${S.demoGig}/arrived`, { giggerId: 'ggr-test1' });
+    assertEq(arr.status, 200, 'arrive status');
+    const st = await req(port, 'POST', `/api/giggit/gigs/${S.demoGig}/start`, { giggerId: 'ggr-test1' });
+    assertEq(st.json.gig.status, 'in_progress', 'gig in progress');
+    const done = await req(port, 'POST', `/api/giggit/gigs/${S.demoGig}/request-complete`, { giggerId: 'ggr-test1' });
+    assertEq(done.json.gig.status, 'completion_requested', 'gig waiting for the code');
+    inbox = await req(port, 'GET', `/api/giggit/notifications?customerPhone=${encodeURIComponent(CUSTOMER.phone)}`);
+    assert(inbox.json.notifications.some((n) => n.type === 'done' && n.gigId === S.demoGig), 'the customer hears the job is done in the app');
+    const party = await req(port, 'GET', `/api/giggit/gigs/${S.demoGig}?customerPhone=${encodeURIComponent(CUSTOMER.phone)}`);
+    const conf = await req(port, 'POST', `/api/giggit/gigs/${S.demoGig}/confirm-complete`, { code: party.json.gig.completionCode });
+    assertEq(conf.json.gig.status, 'completed', 'gig is completed');
+    releaseGig(S.demoGig);
+    await req(port, 'GET', `/api/giggit/gigs/${S.demoGig}`);
+    const tina = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test1');
+    assert(tina.json.notifications.some((n) => n.type === 'released' && n.gigId === S.demoGig), 'Tina hears the release in the app');
+  }],
+
+  ['Demo: reading a notification marks it read, only for its owner', async (port) => {
+    const inbox = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test1');
+    const unread = inbox.json.notifications.find((n) => !n.read);
+    assert(unread, 'there is an unread notification to read');
+    const wrong = await req(port, 'POST', `/api/giggit/notifications/${unread.id}/read`, { giggerId: 'ggr-test2' });
+    assertEq(wrong.status, 400, 'another Gigger cannot mark it read');
+    const ok = await req(port, 'POST', `/api/giggit/notifications/${unread.id}/read`, { giggerId: 'ggr-test1' });
+    assertEq(ok.status, 200, 'read status');
+    assertEq(ok.json.read, true, 'the note is marked read');
+    const after = await req(port, 'GET', '/api/giggit/notifications?giggerId=ggr-test1');
+    assert(after.json.notifications.find((n) => n.id === unread.id).read, 'the read sticks on a re-read');
+  }],
+
+  ['Demo: TEST card accepts any numbers, stores last 4 only', async (port) => {
+    const posted = await req(port, 'POST', '/api/giggit/gigs', gigBody({ title: 'Demo gig for the TEST card', lat: 14.0055, lng: -60.989 }));
+    assertEq(posted.status, 201, 'second demo gig post status');
+    S.payGig = posted.json.gig.id;
+    const saved = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/payment-method`, {
+      customerPhone: CUSTOMER.phone, cardNumber: '1234 5678 1234 5678', expMonth: 12, expYear: 28, cvv: '123', name: 'Test Customer',
+    });
+    assertEq(saved.status, 201, 'TEST card save status');
+    assertEq(saved.json.test, true, 'the save says TEST');
+    assertEq(saved.json.paymentMethod.last4, '5678', 'only the last 4 come back');
+    assertEq(saved.json.paymentMethod.brand, 'TEST', 'the brand is TEST');
+    const flat = JSON.stringify(saved.json);
+    assert(!flat.includes('cardNumber'), 'the full card number is nowhere in the response');
+    assert(!flat.includes('"cvv"'), 'the CVV is nowhere in the response');
+    assert(!flat.includes('1234567812345678'), 'the digits are nowhere in the response');
+    const detail = await req(port, 'GET', `/api/giggit/gigs/${S.payGig}?customerPhone=${encodeURIComponent(CUSTOMER.phone)}`);
+    assertEq(detail.json.gig.paymentMethod.last4, '5678', 'the gig carries the saved TEST card');
+    const stranger = await req(port, 'GET', `/api/giggit/gigs/${S.payGig}`);
+    assert(!('paymentMethod' in stranger.json.gig), 'a stranger listing the gig sees no payment method');
+    const wrongPhone = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/payment-method`, {
+      customerPhone: '+17580000000', cardNumber: '1234567812345678', expMonth: 12, expYear: 28, cvv: '123',
+    });
+    assertEq(wrongPhone.status, 400, 'another phone cannot add the card');
+    const short = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/payment-method`, {
+      customerPhone: CUSTOMER.phone, cardNumber: '12345', expMonth: 12, expYear: 28, cvv: '123',
+    });
+    assertEq(short.status, 400, 'a 5-digit number is refused');
+    const badMonth = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/payment-method`, {
+      customerPhone: CUSTOMER.phone, cardNumber: '1234567812345678', expMonth: 13, expYear: 28, cvv: '123',
+    });
+    assertEq(badMonth.status, 400, 'month 13 is refused');
+  }],
+
+  ['Demo: TEST card refuses once the gig is accepted', async (port) => {
+    const acc = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/accept`, { giggerId: 'ggr-test1' });
+    assertEq(acc.status, 200, 'Tina accepts the payment gig');
+    const late = await req(port, 'POST', `/api/giggit/gigs/${S.payGig}/payment-method`, {
+      customerPhone: CUSTOMER.phone, cardNumber: '4111111111111111', expMonth: 1, expYear: 30, cvv: '999',
+    });
+    assertEq(late.status, 400, 'a card after accept is refused');
+  }],
+
+  ['Demo: a Gigger who signs up can accept, and the UI signs them in', async (port) => {
+    const fs = require('fs');
+    const path = require('path');
+    const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'giggit', 'giggit.js'), 'utf8');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'giggit', 'index.html'), 'utf8');
+    assert(js.includes('setWhoAmI(data.gigger.id)'), 'signup sets Testing-as to the new Gigger in the UI');
+    assert(js.includes('startDemoTest'), 'the testing-link handler exists in the UI');
+    assert(html.includes('id="demo-test"'), 'the testing link is on the landing page');
+    assert(html.includes("startDemoTest('gigger')"), 'the landing page reaches the Gigger view');
+    assert(html.includes("startDemoTest('client')"), 'the landing page reaches the client view');
+    assert(js.includes('fillNotificationsBox'), 'the inbox renders in the UI');
+    assert(js.includes('saveTestPayment'), 'the TEST card form exists in the UI');
+    const reg = await req(port, 'POST', '/api/giggit/giggers', giggerBody({ name: 'Demo Signup', phone: '+17585559922', area: 'Morne Fortune', lat: 14.0055, lng: -60.989 }));
+    assertEq(reg.status, 201, 'signup status');
+    const posted = await req(port, 'POST', '/api/giggit/gigs', gigBody({ title: 'Demo gig for the new signup', lat: 14.0055, lng: -60.989 }));
+    const m = await req(port, 'GET', `/api/giggit/gigs/${posted.json.gig.id}/matches`);
+    assert(m.json.matches.some((entry) => entry.gigger.id === reg.json.gigger.id && entry.ring === 0), 'the just-signed-up Gigger is in ring 0');
+    const acc = await req(port, 'POST', `/api/giggit/gigs/${posted.json.gig.id}/accept`, { giggerId: reg.json.gigger.id });
+    assertEq(acc.status, 200, 'the just-signed-up Gigger accepts');
+  }],
 ];
 
 runSuite('engine-match', PORT, checks);

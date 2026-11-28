@@ -203,13 +203,13 @@ function loadSeed() {
   try {
     return JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
   } catch (err) {
-    return { giggers: [], gigs: [], ratings: [], ledger: [], pushSubscriptions: [] };
+    return { giggers: [], gigs: [], ratings: [], ledger: [], pushSubscriptions: [], notifications: [] };
   }
 }
 
 function emptyState() {
   return {
-    giggers: [], gigs: [], ratings: [], ledger: [], pushSubscriptions: [],
+    giggers: [], gigs: [], ratings: [], ledger: [], pushSubscriptions: [], notifications: [],
     events: [],
     messages: [],
     promos: [],
@@ -238,7 +238,7 @@ function load() {
   if (!state) {
     state = loadSeed();
   }
-  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos', 'customers']) {
+  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos', 'customers', 'notifications']) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   if (!Array.isArray(state.events)) state.events = [];
@@ -512,6 +512,74 @@ async function notifyVerifyNeeded(gig) {
   return { notified: gig.customerPhone };
 }
 
+/* ---- In-app notifications (demo test flow, Nov 28) ----
+   The PRETEND notification for tonight's test: no push needed. When
+   something happens on a gig, the people on it get an in-app note
+   saved in the store — refresh the page and it is still there.
+   Push (VAPID) is untouched; this is the inbox the app itself shows.
+   Text never carries a phone number. */
+function addNotification(state, note) {
+  if (!Array.isArray(state.notifications)) state.notifications = [];
+  const entry = {
+    id: `notif-${randomUUID().slice(0, 8)}`,
+    forGiggerId: note.forGiggerId || null,
+    forCustomerPhone: note.forCustomerPhone || null,
+    gigId: note.gigId || null,
+    type: note.type || 'gig',
+    text: cleanText(note.text || '', 500),
+    at: nowIso(),
+    read: false,
+  };
+  state.notifications.unshift(entry);
+  if (state.notifications.length > 500) state.notifications.length = 500;
+  return entry;
+}
+
+/* Ring 0 only: the closest 3 who can accept right now. */
+function notifyNewGig(state, gig) {
+  const ranked = rankMatches(state, gig);
+  const priceText = gig.pricingMode === 'quote' ? 'asking for quotes' : 'EC$' + Number(gig.priceEC).toFixed(2);
+  ranked.slice(0, RING_SIZES[0]).forEach((entry) => {
+    addNotification(state, {
+      forGiggerId: entry.gigger.id,
+      gigId: gig.id,
+      type: 'new_gig',
+      text: 'Hey, here is a notification: new ' + gig.category + ' gig near you — "' + gig.title + '" — ' + priceText + ', ' + (gig.area || gig.parish) + '. Open Giggit to accept.',
+    });
+  });
+}
+
+function listNotifications(query) {
+  const state = load();
+  const giggerId = cleanText((query && query.giggerId) || '', 40);
+  const customerPhone = cleanText((query && query.customerPhone) || '', 40);
+  if (!giggerId && !customerPhone) {
+    throw new ValidationError('Say who you are — a Gigger id or a customer phone — to see your notifications.');
+  }
+  if (giggerId && !state.giggers.some((g) => g.id === giggerId)) {
+    throw new ValidationError('That Gigger was not found.');
+  }
+  const mine = (state.notifications || []).filter((n) =>
+    (giggerId && n.forGiggerId === giggerId) || (customerPhone && n.forCustomerPhone === customerPhone));
+  return {
+    notifications: mine.map((n) => ({ id: n.id, gigId: n.gigId, type: n.type, text: n.text, at: n.at, read: !!n.read })),
+    unreadCount: mine.filter((n) => !n.read).length,
+  };
+}
+
+function markNotificationRead(id, query) {
+  const state = load();
+  const giggerId = cleanText((query && query.giggerId) || '', 40);
+  const customerPhone = cleanText((query && query.customerPhone) || '', 40);
+  const note = (state.notifications || []).find((n) => n.id === id);
+  if (!note) throw new ValidationError('That notification was not found.');
+  const mine = (giggerId && note.forGiggerId === giggerId) || (customerPhone && note.forCustomerPhone === customerPhone);
+  if (!mine) throw new ValidationError('That notification is not yours.');
+  note.read = true;
+  save(state);
+  return { id: note.id, read: true };
+}
+
 /* Release escrow for completed gigs past the dispute window. Returns
    true when anything changed (so load() can persist it). */
 function sweepReleases(state) {
@@ -534,6 +602,14 @@ function sweepReleases(state) {
       { id: `led-${randomUUID().slice(0, 8)}`, gigId: gig.id, giggerId: gig.giggerId, type: 'fee', amountEC: fee, at: nowIso(), note: `Giggit commission ${Math.round(rate * 100)}%` },
     );
     logEvent(state, 'money', 'escrow_released', gig.id, { giggerId: gig.giggerId, amountEC: gig.priceEC, payoutEC: payout, commissionEC: fee });
+    /* In-app notification (demo test flow): the Gigger hears the
+       payout in the app, push or no push. */
+    addNotification(state, {
+      forGiggerId: gig.giggerId,
+      gigId: gig.id,
+      type: 'released',
+      text: 'Your gig "' + gig.title + '" is released — EC$' + Number(payout).toFixed(2) + ' paid to your wallet (simulated).',
+    });
     if (!state.gigs.some((other) => other !== gig && other.giggerId === gig.giggerId && other.status === 'released')) {
       logEvent(state, 'growth', 'gigger_first_release', gig.id, { giggerId: gig.giggerId });
     }
@@ -646,6 +722,7 @@ function publicGig(gig, opts) {
     out.customerPhone = gig.customerPhone;
     out.giggerPhone = gig.giggerPhone || null;
   }
+  if (opts && opts.showPayment) out.paymentMethod = gig.paymentMethod || null;
   if (includePhoto && gig.photo) out.photo = gig.photo;
   return out;
 }
@@ -941,6 +1018,9 @@ function createGig(body) {
   customer.gigsPosted += 1;
   gig.customerRating = { ratingAvg: customer.ratingAvg, ratingCount: customer.ratingCount };
   state.gigs.unshift(gig);
+  /* In-app notification (demo test flow): ring 0 Giggers get the note
+     in the app — refresh the page and it is still there. */
+  notifyNewGig(state, gig);
   logEvent(state, 'demand', 'gig_posted', gig.id, { category: gig.category, parish: gig.parish, pricingMode: gig.pricingMode, priceEC: gig.priceEC, postedIn: gig.postedIn });
   if (!state.gigs.some((other) => other !== gig && other.customerPhone === gig.customerPhone)) {
     logEvent(state, 'growth', 'customer_first_gig', gig.id, { customerPhone: gig.customerPhone });
@@ -983,7 +1063,10 @@ function getGig(id, opts) {
     || (giggerId !== '' && giggerId === gig.giggerId);
   const showContacts = includeContacts || (gig.status !== 'open' && isParty);
   const showCode = isAdmin || (customerPhone !== '' && customerPhone === gig.customerPhone);
-  return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts, includePhoto: true, showCode });
+  /* The TEST payment method (last 4 only) goes to a party of the gig
+     or the admin — never in a list, never to a stranger. */
+  const showPayment = isAdmin || isParty;
+  return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts, includePhoto: true, showCode, showPayment });
 }
 
 /* Closest-first matching (Musty's notebook flow): rank the pool by skill
@@ -1061,6 +1144,14 @@ function holdEscrow(state, gig, gigger) {
   state.ledger.push({
     id: `led-${randomUUID().slice(0, 8)}`, gigId: gig.id, giggerId: gigger.id,
     type: 'hold', amountEC: gig.priceEC, at: nowIso(), note: 'Escrow held on accept',
+  });
+  /* In-app notification (demo test flow): the customer hears the
+     accept in the app, push or no push. */
+  addNotification(state, {
+    forCustomerPhone: gig.customerPhone,
+    gigId: gig.id,
+    type: 'accepted',
+    text: gigger.name + ' accepted your gig "' + gig.title + '" — escrow held (EC$' + Number(gig.priceEC).toFixed(2) + ', simulated).',
   });
   logEvent(state, 'money', 'escrow_held', gig.id, { giggerId: gigger.id, amountEC: gig.priceEC });
 }
@@ -1270,6 +1361,14 @@ function requestComplete(id, giggerId) {
   if (gig.giggerId !== giggerId) throw new ValidationError('Only the accepted Gigger can mark this gig done.');
   gig.status = 'completion_requested';
   gig.doneRequestedAt = nowIso();
+  /* In-app notification (demo test flow): the customer hears the job
+     is done in the app, push or no push. */
+  addNotification(state, {
+    forCustomerPhone: gig.customerPhone,
+    gigId: gig.id,
+    type: 'done',
+    text: (gig.giggerName || 'Your Gigger') + ' marked "' + gig.title + '" done — enter your completion code to verify.',
+  });
   logEvent(state, 'matching', 'job_done_requested', gig.id, { giggerId });
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
@@ -1323,9 +1422,68 @@ function disputeGig(id, by, reason, giggerId, customerPhone) {
   gig.status = 'disputed';
   gig.dispute = { by: who, reason: cleanText(reason, 500), at: nowIso() };
   if (gig.escrow) gig.escrow.status = 'frozen';
+  /* In-app notification (demo test flow): the other side hears the
+     dispute in the app, push or no push. */
+  if (who === 'customer') {
+    addNotification(state, { forGiggerId: gig.giggerId, gigId: gig.id, type: 'dispute', text: 'The customer disputed "' + gig.title + '" — escrow is frozen.' });
+  } else {
+    addNotification(state, { forCustomerPhone: gig.customerPhone, gigId: gig.id, type: 'dispute', text: 'The Gigger disputed "' + gig.title + '" — escrow is frozen.' });
+  }
   logEvent(state, 'trust', 'dispute_opened', gig.id, { by: who, reason: gig.dispute.reason });
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
+}
+
+/* ---- Fake payment (demo test flow, Nov 28) ----
+   TEST card form for tonight's demo: accepts ANY card numbers
+   (1234 5678 1234 5678, anything), pretends to process, saves to the
+   back end. Fake money only, labelled TEST everywhere. Only the last
+   4 digits are ever stored — the full number and the CVV are never
+   saved, never logged, never returned. NOT wired to any real payment
+   provider: the money-rails adapter (giggitPayments.js) stays a
+   dormant placeholder. */
+function addTestPaymentMethod(id, body) {
+  const state = load();
+  const gig = findGigOrThrow(state, id);
+  if (gig.status !== 'open') {
+    throw new ValidationError('A TEST card attaches at booking — this gig is ' + gig.status + '.');
+  }
+  if (gig.customerPhone !== cleanText((body && body.customerPhone) || '', 40)) {
+    throw new ValidationError('Only the customer who posted this gig can add its payment method.');
+  }
+  const digits = String((body && body.cardNumber) || '').replace(/\D/g, '');
+  if (digits.length < 12 || digits.length > 19) {
+    throw new ValidationError('Give a card number — any TEST number works, 12 to 19 digits.');
+  }
+  const expMonth = Number((body && body.expMonth) || 0);
+  const expYear = Number((body && body.expYear) || 0);
+  if (!Number.isInteger(expMonth) || expMonth < 1 || expMonth > 12) {
+    throw new ValidationError('Give an expiry month, 1 to 12.');
+  }
+  if (!Number.isInteger(expYear) || expYear < 0 || expYear > 9999) {
+    throw new ValidationError('Give an expiry year.');
+  }
+  const cvv = String((body && body.cvv) || '').replace(/\D/g, '');
+  if (cvv.length < 3 || cvv.length > 4) {
+    throw new ValidationError('Give a 3 or 4 digit CVV — any TEST digits work.');
+  }
+  gig.paymentMethod = {
+    type: 'TEST',
+    brand: 'TEST',
+    last4: digits.slice(-4),
+    expMonth,
+    expYear: expYear < 100 ? 2000 + expYear : expYear,
+    cardholderName: cleanText((body && body.name) || '', 100),
+    savedAt: nowIso(),
+    fake: true,
+  };
+  logEvent(state, 'money', 'test_payment_saved', gig.id, { last4: gig.paymentMethod.last4 });
+  save(state);
+  return {
+    test: true,
+    paymentMethod: gig.paymentMethod,
+    note: 'TEST card saved — fake money only. No real money moves, and no real payment provider is involved.',
+  };
 }
 
 /* ---- Dispute resolve (engine-match, Nov 28) ----
@@ -1914,6 +2072,9 @@ module.exports = {
   PRICE_QUOTE_NOTE,
   PARISH_FACTOR,
   COMPLEXITY_MULTIPLIER,
+  listNotifications,
+  markNotificationRead,
+  addTestPaymentMethod,
   priceQuote,
   earningsFor,
   earningsAll,

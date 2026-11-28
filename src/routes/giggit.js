@@ -403,6 +403,52 @@ router.post('/api/giggit/gigs/:id/rate', throttleWrites, (req, res) => {
   }
 });
 
+/* ---- Fake payment (demo test flow, Nov 28) ----
+   TEST card for tonight's demo: any numbers, fake money only. The
+   full number and CVV are never stored or returned — only the last 4. */
+router.post('/api/giggit/gigs/:id/payment-method', throttleWrites, (req, res) => {
+  try {
+    const body = req.body || {};
+    res.status(201).json(store.addTestPaymentMethod(req.params.id, {
+      customerPhone: String(body.customerPhone || ''),
+      cardNumber: String(body.cardNumber || ''),
+      expMonth: body.expMonth,
+      expYear: body.expYear,
+      cvv: String(body.cvv || ''),
+      name: String(body.name || ''),
+    }));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* ---- In-app notifications (demo test flow, Nov 28) ----
+   The PRETEND notification: saved in the store, survives a refresh.
+   A caller sees only their own inbox — a Gigger id or a customer
+   phone, and the id must be a real Gigger. */
+router.get('/api/giggit/notifications', (req, res) => {
+  try {
+    res.json(store.listNotifications({
+      giggerId: String(req.query.giggerId || ''),
+      customerPhone: String(req.query.customerPhone || ''),
+    }));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/notifications/:id/read', throttleWrites, (req, res) => {
+  try {
+    const body = req.body || {};
+    res.json(store.markNotificationRead(req.params.id, {
+      giggerId: String(body.giggerId || ''),
+      customerPhone: String(body.customerPhone || ''),
+    }));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
 /* ---- In-app chat (slice 2): messages live inside the job, both sides.
    The admin read passes isAdmin, checked against the operator token —
    by=admin on its own is not proof (manual review, Nov 26). */
