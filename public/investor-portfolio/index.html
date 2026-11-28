@@ -126,6 +126,14 @@
     .updates li{ grid-template-columns:1fr; gap:4px; }
   }
 
+  .set{ border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-bottom:16px; background:rgba(205,161,64,.04); }
+  .set:last-child{ margin-bottom:0; }
+  .set-kicker{ color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:12px; }
+  .set h3{ font-size:28px; margin:2px 0 6px; }
+  .set h3 span{ color:var(--gold); }
+  .set-summary{ color:var(--muted); max-width:760px; margin-bottom:16px; }
+  .set-summary b{ color:var(--ink); }
+
   .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
   .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
   .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
@@ -165,7 +173,13 @@
 </header>
 <section id="menu">
 <h2>The <span>trail</span></h2>
-<div data-level="original"><p class="section-sub">Start at the top, click through. Each stop is one page — the idea, the proof, the businesses, the edge — and the funding menu at the end. Follow it and the book of information opens up, one page at a time.</p></div><div data-level="gina" hidden=""><p class="section-sub">Start at the top, click through. Each stop is one page — the idea, the proof, the businesses, the edge — and how to back it at the end. Follow it and the whole picture opens up, one page at a time.</p></div>
+<div data-level="original"><p class="section-sub">Start at the top, click through. The trail is grouped into sets — each set is a summary, and each stop inside it is one page. Follow it and the book of information opens up, one page at a time. The funding menu is the last set, at the end.</p></div><div data-level="gina" hidden=""><p class="section-sub">Start at the top, click through. The trail is grouped into sets — each set is a summary, and each stop inside it is one page. Follow it and the whole picture opens up, one page at a time. How to back it is the last set, at the end.</p></div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 1 — the idea</p>
+<h3>The <span>Idea</span></h3>
+<p class="set-summary">The system everything runs on. One idea at the top — and the whole portfolio hangs off it.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 1 — the idea</p>
+<h3>The <span>Idea</span></h3>
+<p class="set-summary">The idea everything runs on. One idea at the top — and the whole portfolio hangs off it.</p></div>
 <div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 1 — the idea</p>
@@ -178,6 +192,15 @@
 <p>One method builds all of it. Nebula is a step-by-step way of building software with AI — say what you want, check it, build it, prove it. Start here: this is the idea everything else runs on.</p>
 <a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a> <a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 2 — the proof</p>
+<h3>The <span>Proof</span></h3>
+<p class="set-summary">Not slides about work — the work itself, running in public. See it before you believe it.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 2 — the proof</p>
+<h3>The <span>Proof</span></h3>
+<p class="set-summary">Not slides about work — the work itself, live and running in public. Look at it before you believe it.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 2 — the proof</p>
 <h3>The proof, <span>live now</span></h3>
@@ -189,6 +212,15 @@
 <p>Not slides about work — the work itself, running in public. The Shrimp report, the PSIS app, the DIME dashboard. See it before you believe it.</p>
 <a class="lane-link" href="/investor-portfolio/proof/">See the proof →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 3 — the businesses</p>
+<h3>The <span>Businesses</span></h3>
+<p class="set-summary">Six businesses, one engine. The IT shop, the label, the marketing shop, the marketplace, the software company, and the next products — each with its own page and its own year-5 number.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 3 — the businesses</p>
+<h3>The <span>Businesses</span></h3>
+<p class="set-summary">Six businesses, one engine. The computer-help shop, the record label, the marketing shop, the marketplace, the software company, and the next products — each with its own page and its own year-5 number.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 3 — the steady business</p>
 <h3>TAIG ITS — <span>the IT shop</span></h3>
@@ -255,6 +287,15 @@
 <p>The next products. DIME is a way to track picks, not a way to make money yet — NFL 50–55–2, college 34–26–1. The win: a full season picking right 52.4% of the time or better.</p>
 <a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 4 — the edge</p>
+<h3>The <span>Edge</span></h3>
+<p class="set-summary">What software gave up when it got easy — speed, offline, discipline, depth, ownership — and why bringing it back is the edge nobody else is selling.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 4 — the edge</p>
+<h3>The <span>Edge</span></h3>
+<p class="set-summary">What software gave up when it got easy — speed, working without the internet, doing it right the first time, depth, owning your own work — and why bringing it back is our edge.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 9 — the edge</p>
 <h3>Lost functionalities — <span>the edge</span></h3>
@@ -266,6 +307,15 @@
 <p>What we lost when software got easy — and why bringing it back is our edge. Speed, working without the internet, doing it right the first time, depth, owning your own work: the old strengths the web gave up, built back into Nebula.</p>
 <a class="lane-link" href="/investor-portfolio/lost-functionalities/">Open the Lost Functionalities page →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 5 — the opportunity</p>
+<h3>The <span>Opportunity</span></h3>
+<p class="set-summary">The Jacksonville stadium build. Small money now with potential to grow, off the build — vendor doors, JSEB, second-tier work. Not prime contracts, and not a pitch to the team.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 5 — the opportunity</p>
+<h3>The <span>Opportunity</span></h3>
+<p class="set-summary">The Jacksonville stadium build. Small money now with room to grow, off the build — getting in with the vendors, the city’s small-business program, second-level work. Not the big prime contracts, and not a pitch to the team.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 10 — the build</p>
 <h3>The stadium <span>build</span></h3>
@@ -277,6 +327,15 @@
 <p>The stadium build. Making the most of the Jacksonville build — getting in with the vendors, the city's small-business program, second-level work. Small money now with room to grow, not the big prime contracts.</p>
 <a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 6 — the whole</p>
+<h3>The <span>Whole</span></h3>
+<p class="set-summary">All of it, together. Every project in public, one Hive — back the Hive and you’re backing all of it at once.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 6 — the whole</p>
+<h3>The <span>Whole</span></h3>
+<p class="set-summary">All of it, together. Every project in public, one Hive — back the Hive and you’re backing all of it at once.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 11 — the whole</p>
 <h3>The Hive — <span>all of it, together</span></h3>
@@ -288,6 +347,15 @@
 <p>The whole — all of it, together. 123 project ideas, every project in public. Back the Hive and you're backing all of it at once — $923K added up in year 5.</p>
 <a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
 </div></div>
+</div>
+</div>
+<div class="set">
+<div data-level="original"><p class="set-kicker">Set 7 — where it lands</p>
+<h3>Where It <span>Lands</span></h3>
+<p class="set-summary">Seven roads to July 2031, and the exact checkable state that counts as a win — for every project, and for the whole five-year goal.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 7 — where it lands</p>
+<h3>Where It <span>Lands</span></h3>
+<p class="set-summary">Seven roads to July 2031, and the exact thing that counts as a win — for every project, and for the whole five-year goal.</p></div>
+<div class="menu-grid">
 <div data-level="original"><div class="piece">
 <p class="kicker">Stop 12 — where it lands</p>
 <h3>Five-year <span>destinations</span></h3>
@@ -310,6 +378,7 @@
 <p>The exact thing that counts as a win — for every project, and for the whole five-year goal. Each one you can prove with a paper, a payment, or a name.</p>
 <a class="lane-link" href="/investor-portfolio/win-conditions/">Open the win conditions page →</a>
 </div></div>
+</div>
 </div>
 </section>
 <section id="funding">
@@ -366,6 +435,19 @@
 <div data-level="original"><p class="section-sub">Newest first. This is the log — watch it move.</p></div><div data-level="gina" hidden=""><p class="section-sub">Newest first. This is the log — watch it move.</p></div>
 <!-- ADD NEW UPDATES AT THE TOP OF THIS LIST, newest first. One <li> per update: date, title, one or two short paragraphs. -->
 <ul class="updates">
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The trail is grouped into sets</h3>
+<p>The 13 stops are now grouped into sets — the idea, the proof, the businesses, the edge, the opportunity, the whole, where it lands — and the ask at the end. The home page stays a summary: each set is a heading and a one-line summary, and each stop inside it is one page. Even a set with one stop in it gets the full summary wrapper, so more stops can join that set later.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The trail is grouped into sets</h3>
+<p>The 13 stops are now grouped into sets — the idea, the proof, the businesses, the edge, the opportunity, the whole, where it lands — and how to back it at the end. The home page stays a summary: each set is a heading and a one-line summary, and each stop inside it is one page. Even a set with one stop in it gets the full summary wrapper, so more stops can join that set later.</p>
+</div>
+</li></div>
 <div data-level="original"><li>
 <time>Nov 28, 2026</time>
 <div>
