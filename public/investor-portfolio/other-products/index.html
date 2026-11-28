@@ -1,14 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="description" content="Other TAIG2K products — the smaller products. DIME is a tracking model, not a money model yet." />
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="Other TAIG2K products — the smaller products. DIME is a tracking model, not a money model yet." name="description"/>
 <title>Other TAIG2K products — Investor Portfolio — TAIG &amp; Associates</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
     --navy:#182941; --navy-deep:#0E1A2C; --navy-panel:#1F3350; --navy-panel2:#243A5C;
@@ -118,61 +119,65 @@
   @media (max-width:640px){
     .updates li{ grid-template-columns:1fr; gap:4px; }
   }
+
+  .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
+  .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
+  .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
+  .level-switch .level-note{ color:var(--muted); font-size:15px; }
 </style>
 </head>
 <body>
 <nav class="topnav"><div class="topnav-inner">
-  <a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
-  <a class="navlink" href="/investor-portfolio/">← Back to the Portfolio</a>
-  <a class="navlink" href="/investor-portfolio/#menu">All lanes</a>
-  <a class="navlink" href="/tag-hub/">Tag Hub →</a>
+<a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
+<a class="navlink" href="/investor-portfolio/">← Back to the Portfolio</a>
+<a class="navlink" href="/investor-portfolio/#menu">All lanes</a>
+<a class="navlink" href="/tag-hub/">Tag Hub →</a>
 </div></nav>
-
-<div class="wrap">
+<div class="wrap"><div aria-label="Reading level" class="level-switch" role="group">
+<span class="level-label">Reading level:</span>
+<button aria-pressed="true" data-set-level="original" type="button">Original</button>
+<button aria-pressed="false" data-set-level="gina" type="button">Gina</button>
+<span class="level-note">Gina: plain language, no tech talk.</span>
+</div>
 <header class="hero">
-  <p class="eyebrow">Investor Portfolio · Other TAIG2K products · Lane</p>
-  <h1>The next <span>products.</span></h1>
-  <p class="herosub">The smaller products. Whatever comes next gets its own number when it earns one — it does not get one invented here.</p>
-  <div class="herometa">
-    <span class="livebadge">● LIVE — updated as the work happens</span>
-    <span class="v1badge">Last update: Nov 28, 2026</span>
-  </div>
+<p class="eyebrow">Investor Portfolio · Other TAIG2K products · Lane</p>
+<h1>The next <span>products.</span></h1>
+<div data-level="original"><p class="herosub">The smaller products. Whatever comes next gets its own number when it earns one — it does not get one invented here.</p></div><div data-level="gina" hidden=""><p class="herosub">The smaller products. Whatever comes next gets its own number when it earns one — it does not get one made up here.</p></div>
+<div class="herometa">
+<span class="livebadge">● LIVE — updated as the work happens</span>
+<span class="v1badge">Last update: Nov 28, 2026</span>
+</div>
 </header>
-
 <section>
-  <h2>What <span>it is</span></h2>
-  <div class="card"><h3>The roster, <span>as it stands</span></h3><p>PSIS lives inside Diamond IQ. DIME is a tracking model, not a money model yet. This page is the roster: each product gets its honest state, its win condition, and a number only when it earns one.</p></div>
+<h2>What <span>it is</span></h2>
+<div data-level="original"><div class="card"><h3>The roster, <span>as it stands</span></h3><p>PSIS lives inside Diamond IQ. DIME is a tracking model, not a money model yet. This page is the roster: each product gets its honest state, its win condition, and a number only when it earns one.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>The list, <span>as it stands</span></h3><p>PSIS lives inside Diamond IQ. DIME is a way to track picks, not a way to make money yet. This page is the list: each product gets its honest state, its win, and a number only when it earns one.</p></div></div>
 </section>
-
 <section>
-  <h2>Honest <span>state</span></h2>
-  <div class="card"><h3>DIME — <span>tracked in public</span></h3><p><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet — shown as a tracking model, not a money model.</p></div>
+<h2>Honest <span>state</span></h2>
+<div data-level="original"><div class="card"><h3>DIME — <span>tracked in public</span></h3><p><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet — shown as a tracking model, not a money model.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>DIME — <span>tracked in public</span></h3><p><b>Live dashboard, graded in public.</b> NFL 50–55–2, down $1,050; college 34–26–1, up $540. Doesn't beat the bookmaker's cut yet — shown as a tracking model, not a money model.</p></div></div>
 </section>
-
 <section>
-  <h2>Win <span>condition</span></h2>
-  <div class="card"><h3>DIME — a full season <span>at 52.4%+</span></h3><p>A full season at 52.4% or better against the spread — beats the juice. <b>Not won yet:</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540; 25-season backtest 50.9%.</p></div>
+<h2>Win <span>condition</span></h2>
+<div data-level="original"><div class="card"><h3>DIME — a full season <span>at 52.4%+</span></h3><p>A full season at 52.4% or better against the spread — beats the juice. <b>Not won yet:</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540; 25-season backtest 50.9%.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>DIME — a full season <span>at 52.4% or better</span></h3><p>A full season picking right 52.4% of the time or better against the betting line — enough to come out ahead after the bookmaker's cut. <b>Not won yet:</b> NFL 50–55–2, down $1,050; college 34–26–1, up $540; 25-season test 50.9%.</p></div></div>
 </section>
-
 <section>
-  <h2>Year-5 <span>number</span></h2>
-  <div class="card"><h3>No number <span>yet</span></h3><p>Other TAIG2K products carry <b>no year-5 number yet</b>. DIME is a tracking model, not a money model. Whatever comes next gets its own number when it earns one.</p></div>
+<h2>Year-5 <span>number</span></h2>
+<div data-level="original"><div class="card"><h3>No number <span>yet</span></h3><p>Other TAIG2K products carry <b>no year-5 number yet</b>. DIME is a tracking model, not a money model. Whatever comes next gets its own number when it earns one.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>No number <span>yet</span></h3><p>Other TAIG2K products have <b>no year-5 number yet</b>. DIME is a tracking model, not a money model. Whatever comes next gets its own number when it earns one.</p></div></div>
 </section>
-
 <section>
-  <h2>Proof, <span>live now</span></h2>
-  <div class="proof-grid">
-  <div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" target="_blank" rel="noopener">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet.</p></div>
-  <div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" target="_blank" rel="noopener">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Lives inside Diamond IQ — the Training side.</p></div>
-  <div class="proof"><h3><a href="/investor-portfolio/" target="_blank" rel="noopener">Investor Portfolio — the hub →</a></h3><p class="state"><b>All lanes, one page.</b> Destinations table, win conditions, updates log, the ask.</p></div>
-  </div>
+<h2>Proof, <span>live now</span></h2>
+<div class="proof-grid">
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" rel="noopener" target="_blank">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" rel="noopener" target="_blank">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, down $1,050; college 34–26–1, up $540. Doesn't beat the bookmaker's cut yet.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" rel="noopener" target="_blank">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Lives inside Diamond IQ — the Training side.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" rel="noopener" target="_blank">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Lives inside Diamond IQ — the training side.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="/investor-portfolio/" rel="noopener" target="_blank">Investor Portfolio — the hub →</a></h3><p class="state"><b>All lanes, one page.</b> Destinations table, win conditions, updates log, the ask.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="/investor-portfolio/" rel="noopener" target="_blank">Investor Portfolio — the hub →</a></h3><p class="state"><b>All the businesses, one page.</b> Destinations list, win conditions, updates log, the ask.</p></div></div>
+</div>
 </section>
-
 <footer>
-  <p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
-  <p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
-  <p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
+<p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
+<p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
 </footer>
 </div>
-</body>
+<script src="../level-switch.js"></script></body>
 </html>
