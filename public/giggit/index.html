@@ -77,9 +77,11 @@
     <div class="card">
       <h3>Post a gig</h3>
       <p class="meta">Castries pilot. Your number stays hidden until a Gigger accepts.</p>
+      <div id="category-grid" class="cat-grid"></div>
       <div id="post-msg" class="msg"></div>
       <form id="post-form" onsubmit="postGig(event)">
-        <label for="gig-category">What do you need?</label>
+        <h4 class="step-head">1 — What do you need?</h4>
+        <label for="gig-category">Service</label>
         <select id="gig-category" required></select>
         <div class="hint" id="price-hint"></div>
         <label for="gig-title">Title</label>
@@ -90,6 +92,7 @@
         <input type="file" id="gig-photo" accept="image/*" capture="environment">
         <div class="hint">Snap the problem so the Gigger sees what they are walking into. <span id="photo-status"></span></div>
         <img id="photo-preview" class="thumb hidden" alt="Photo preview">
+        <h4 class="step-head">2 — Where is the job?</h4>
         <div class="row">
           <div>
             <label for="gig-area">Area in Castries</label>
@@ -99,11 +102,12 @@
             <label>Job location (for closest-first matching)</label>
             <button class="btn small ghost" type="button" onclick="captureLocation('gig')">Use my location</button>
             <div class="hint" id="gig-loc-status">No location yet — matching falls back to area.</div>
+            <div class="hint">Live map view is coming soon — matching already uses your location when you share it.</div>
           </div>
         </div>
         <input type="hidden" id="gig-lat">
         <input type="hidden" id="gig-lng">
-        <label>How do you want to price it?</label>
+        <h4 class="step-head">3 — How do you want to price it?</h4>
         <div class="checks">
           <label><input type="radio" name="pricing" value="budget" checked onchange="pricingChanged()"> I set a budget</label>
           <label><input type="radio" name="pricing" value="quote" onchange="pricingChanged()"> Ask Giggers to quote</label>
@@ -118,6 +122,7 @@
         <input type="text" id="gig-promo" maxlength="20" placeholder="e.g. SAVE10">
         <div class="hint">A code from Giggit takes a percentage off a set budget. Quote gigs cannot use one yet.</div>
         <label>When do you need it?</label>
+        <h4 class="step-head">4 — When, and who are you?</h4>
         <div class="checks">
           <label><input type="radio" name="when-mode" value="asap" checked onchange="whenChanged()"> As soon as possible</label>
           <label><input type="radio" name="when-mode" value="later" onchange="whenChanged()"> Schedule for later</label>

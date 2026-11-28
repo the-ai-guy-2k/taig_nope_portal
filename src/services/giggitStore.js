@@ -85,6 +85,33 @@ const PRICE_GUIDE = {
   'Courier': [25, 80],
 };
 
+/* ---- Smart / dynamic pricing (engine-match, Nov 28) ----
+   priceQuote estimates a fair EC$ range for a gig BEFORE it is posted.
+   Base = the PRICE_GUIDE range where Musty set one; categories without
+   a guide get no quote, said plainly. The parish factor, complexity
+   multiplier and distance rate below are TIM'S PICKS — replaceable, not
+   market rates (Tee's small-numbers rule: pick one, annotate it as
+   your pick). They are labelled as picks in the returned payload too,
+   so nobody mistakes them for verified rates. */
+const PRICE_QUOTE_NOTE = 'Tim\u2019s picks \u2014 replaceable, not market rates';
+const PARISH_FACTOR = {
+  'Castries': 1.0,
+  'Gros Islet': 1.10,
+  'Babonneau': 1.10,
+  'Dennery': 1.15,
+  'Micoud': 1.15,
+  'Vieux Fort': 1.20,
+  'Laborie': 1.20,
+  'Choiseul': 1.20,
+  'Soufrière': 1.25,
+  'Canaries': 1.15,
+  'Anse la Raye': 1.10,
+};
+const COMPLEXITY_MULTIPLIER = { simple: 0.85, standard: 1.0, complex: 1.25 };
+const DISTANCE_FREE_KM = 5;
+const DISTANCE_PER_KM_EC = 1.50;
+const DISTANCE_CAP_EC = 45;
+
 /* Commission per the ops plan: 15% standard, 10% at 20+ gigs in the
    calendar month, 5% Giggit Pro. (The plan's "Micro-gig fee: Flat EC$50"
    line is ambiguous — open question for Musty, NOT encoded here.) */
@@ -186,6 +213,7 @@ function emptyState() {
     events: [],
     messages: [],
     promos: [],
+    customers: [],
     settings: {
       usdRate: DEFAULT_USD_RATE,
       disputeWindowMinutes: DEFAULT_DISPUTE_WINDOW_MINUTES,
@@ -210,7 +238,7 @@ function load() {
   if (!state) {
     state = loadSeed();
   }
-  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos']) {
+  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos', 'customers']) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   if (!Array.isArray(state.events)) state.events = [];
@@ -264,6 +292,55 @@ function xcdToUsd(rate, ec) {
 
 function usdToXcd(rate, usd) {
   return Math.round(Number(usd) * rate * 100) / 100;
+}
+
+/* Smart / dynamic price quote (engine-match, Nov 28): an EC$ range
+   estimate for a gig before it is posted. Guide range × parish factor
+   × complexity multiplier, plus a distance extra past the free
+   kilometres. No guide for the category → no quote, said plainly.
+   Does NOT change how budget/quote gigs are created. */
+function priceQuote(input) {
+  const category = cleanText(input && input.category, 40);
+  if (!CATEGORIES.includes(category)) throw new ValidationError('Pick a service category from the list.');
+  const parish = cleanText(input && input.parish, 40);
+  if (!PARISHES.includes(parish)) throw new ValidationError('Pick a St. Lucia parish from the list.');
+  const complexity = (cleanText(input && input.complexity, 20).toLowerCase() || 'standard');
+  if (!Object.prototype.hasOwnProperty.call(COMPLEXITY_MULTIPLIER, complexity)) {
+    throw new ValidationError('Complexity is simple, standard or complex.');
+  }
+  let distanceKm = 0;
+  if (input && input.distanceKm !== undefined && input.distanceKm !== null && input.distanceKm !== '') {
+    distanceKm = Number(input.distanceKm);
+    if (!Number.isFinite(distanceKm) || distanceKm < 0 || distanceKm > 500) {
+      throw new ValidationError('Distance must be 0 to 500 km.');
+    }
+    distanceKm = Math.round(distanceKm * 10) / 10;
+  }
+  const base = {
+    category, parish, complexity, distanceKm,
+    pricingNote: PRICE_QUOTE_NOTE,
+    currency: 'XCD',
+  };
+  const guide = PRICE_GUIDE[category];
+  if (!guide) {
+    return { ...base, quoted: false, reason: 'No price guide for this category yet — Musty sets the range.' };
+  }
+  const parishFactor = PARISH_FACTOR[parish];
+  const complexityMultiplier = COMPLEXITY_MULTIPLIER[complexity];
+  const distanceExtraEC = Math.round(
+    Math.min(DISTANCE_CAP_EC, Math.max(0, distanceKm - DISTANCE_FREE_KM) * DISTANCE_PER_KM_EC) * 100,
+  ) / 100;
+  const priceLowEC = Math.round(guide[0] * parishFactor * complexityMultiplier) + distanceExtraEC;
+  const priceHighEC = Math.round(guide[1] * parishFactor * complexityMultiplier) + distanceExtraEC;
+  const suggestedEC = Math.round((priceLowEC + priceHighEC) / 2);
+  return {
+    ...base,
+    quoted: true,
+    priceLowEC,
+    priceHighEC,
+    suggestedEC,
+    breakdown: { guideEC: guide, parishFactor, complexityMultiplier, distanceExtraEC },
+  };
 }
 
 /* Tracking events for the six groups (matching, supply, demand, money,
@@ -549,6 +626,7 @@ function publicGig(gig, opts) {
       payoutEC: gig.escrow.payoutEC ?? null,
     } : null,
     ratings: gig.ratings || [],
+    customerRating: gig.customerRating || null,
     sample: !!gig.sample,
     createdAt: gig.createdAt,
     acceptedAt: gig.acceptedAt || null,
@@ -723,6 +801,68 @@ function giggerPhoto(id, index) {
   return gigger.gallery[i] || null;
 }
 
+/* ---- Customers (engine-match, Nov 28) ----
+   Customers have no account — a customer is a name + phone. Ratings
+   the customer earns (from Giggers, by === 'gigger') aggregate onto a
+   customer record keyed by phone, symmetric to the Gigger side in
+   rateGig. The record carries the score; the gig carries a copy
+   (gig.customerRating) so publicGig can show it without a join. */
+function customerRecord(state, phone, name) {
+  const key = cleanText(phone, 40);
+  let rec = state.customers.find((entry) => entry.phone === key);
+  if (!rec) {
+    rec = {
+      phone: key,
+      name: cleanText(name || '', 100),
+      ratingAvg: null,
+      ratingCount: 0,
+      gigsPosted: 0,
+      firstSeenAt: nowIso(),
+      lastSeenAt: nowIso(),
+    };
+    state.customers.push(rec);
+  }
+  const cleanName = cleanText(name || '', 100);
+  if (cleanName) rec.name = cleanName;
+  rec.lastSeenAt = nowIso();
+  return rec;
+}
+
+function publicCustomer(customer) {
+  return {
+    phone: customer.phone,
+    name: customer.name,
+    ratingAvg: customer.ratingAvg,
+    ratingCount: customer.ratingCount,
+    gigsPosted: customer.gigsPosted || 0,
+    firstSeenAt: customer.firstSeenAt,
+    lastSeenAt: customer.lastSeenAt,
+  };
+}
+
+function customerRatings(customerPhone) {
+  const state = load();
+  const phone = cleanText(customerPhone, 40);
+  return state.ratings
+    .filter((entry) => entry.by === 'gigger')
+    .map((entry) => {
+      const gig = state.gigs.find((item) => item.id === entry.gigId);
+      return gig && gig.customerPhone === phone
+        ? { gigId: gig.id, gigTitle: gig.title, category: gig.category, stars: entry.stars, comment: entry.comment, at: entry.at }
+        : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+function customerProfile(customerPhone) {
+  const state = load();
+  const phone = cleanText(customerPhone, 40);
+  const rec = state.customers.find((entry) => entry.phone === phone);
+  if (!rec) throw new ValidationError('That customer has no Giggit history yet.');
+  return { customer: publicCustomer(rec), ratings: customerRatings(phone) };
+}
+
 function updateGigger(id, body) {
   const state = load();
   const gigger = state.giggers.find((entry) => entry.id === id);
@@ -795,6 +935,11 @@ function createGig(body) {
     gig.priceEC = Math.round((fields.priceEC - gig.discountEC) * 100) / 100;
     promo.uses += 1;
   }
+  /* Customer record (engine-match): the poster is a name + phone, and
+     the record carries their earned score once Giggers rate them. */
+  const customer = customerRecord(state, fields.customerPhone, fields.customerName);
+  customer.gigsPosted += 1;
+  gig.customerRating = { ratingAvg: customer.ratingAvg, ratingCount: customer.ratingCount };
   state.gigs.unshift(gig);
   logEvent(state, 'demand', 'gig_posted', gig.id, { category: gig.category, parish: gig.parish, pricingMode: gig.pricingMode, priceEC: gig.priceEC, postedIn: gig.postedIn });
   if (!state.gigs.some((other) => other !== gig && other.customerPhone === gig.customerPhone)) {
@@ -1183,6 +1328,29 @@ function disputeGig(id, by, reason, giggerId, customerPhone) {
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
 }
 
+/* ---- Dispute resolve (engine-match, Nov 28) ----
+   STUB, not a resolver. The decision points are still Tee's call
+   (D7): who resolves, and which outcomes exist. This returns those
+   points and refuses to resolve — no escrow moves, ever, from here. */
+const DISPUTE_RESOLVE_DECISION_POINTS = {
+  resolver: ['Musty admin', 'Tee operator', 'both'],
+  outcomes: ['release', 'refund', 'split', 'redo'],
+};
+
+function resolveDispute(id) {
+  const state = load();
+  const gig = findGigOrThrow(state, id);
+  if (gig.status !== 'disputed') {
+    throw new ValidationError('Only a disputed gig can be resolved — this one is ' + gig.status + '.');
+  }
+  return {
+    resolved: false,
+    gigId: gig.id,
+    reason: 'Dispute resolve is a stub — the decision points are still Tee\u2019s call (D7). No escrow moved.',
+    decisionPoints: DISPUTE_RESOLVE_DECISION_POINTS,
+  };
+}
+
 function cancelGig(id, by, reason, giggerId, customerPhone) {
   const state = load();
   const gig = findGigOrThrow(state, id);
@@ -1226,6 +1394,19 @@ function rateGig(id, by, stars, comment, giggerId, customerPhone) {
       gigger.gigsCompleted = state.gigs.filter((g) => g.giggerId === gigger.id && g.status === 'released').length;
     }
   }
+  /* Symmetric side (engine-match): a Gigger's rating of the customer
+     rolls up onto the customer record, keyed by phone — and onto the
+     gig's own copy so publicGig shows it. */
+  if (who === 'gigger') {
+    const rec = customerRecord(state, gig.customerPhone, gig.customerName);
+    const all = state.ratings.filter((entry) => {
+      const g = state.gigs.find((item) => item.id === entry.gigId);
+      return g && g.customerPhone === gig.customerPhone && entry.by === 'gigger';
+    });
+    rec.ratingCount = all.length;
+    rec.ratingAvg = Math.round((all.reduce((sum, entry) => sum + entry.stars, 0) / all.length) * 10) / 10;
+    gig.customerRating = { ratingAvg: rec.ratingAvg, ratingCount: rec.ratingCount };
+  }
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
 }
@@ -1250,6 +1431,145 @@ function walletFor(giggerId) {
     availableEC: Math.round(available * 100) / 100,
     feesEC: Math.round(fees * 100) / 100,
     entries: entries.slice(-50).reverse(),
+  };
+}
+
+/* ---- Earnings reports + demand heat map (engine-match, Nov 28) ----
+   Computed over the SIMULATED ledger and the live gig list — no real
+   money moves in the MVP, and every payload says so. Sample gigs and
+   their ledger entries are excluded, so the numbers measure real use. */
+
+function ledgerEntriesExcludingSamples(state) {
+  const gigById = new Map(state.gigs.map((gig) => [gig.id, gig]));
+  return state.ledger.filter((entry) => {
+    const gig = gigById.get(entry.gigId);
+    return !gig || !gig.sample;
+  });
+}
+
+function summarizeLedger(entries) {
+  const byMonthMap = new Map();
+  let earnedEC = 0;
+  let feesEC = 0;
+  let gigsCompleted = 0;
+  for (const entry of entries) {
+    const month = String(entry.at || '').slice(0, 7) || 'unknown';
+    const row = byMonthMap.get(month) || { month, earnedEC: 0, feesEC: 0, gigsCompleted: 0 };
+    if (entry.type === 'release') {
+      earnedEC += entry.amountEC;
+      gigsCompleted += 1;
+      row.earnedEC += entry.amountEC;
+      row.gigsCompleted += 1;
+    }
+    if (entry.type === 'fee') {
+      feesEC += entry.amountEC;
+      row.feesEC += entry.amountEC;
+    }
+    byMonthMap.set(month, row);
+  }
+  const roundRow = (row) => ({
+    month: row.month,
+    earnedEC: Math.round(row.earnedEC * 100) / 100,
+    feesEC: Math.round(row.feesEC * 100) / 100,
+    gigsCompleted: row.gigsCompleted,
+  });
+  return {
+    totals: {
+      earnedEC: Math.round(earnedEC * 100) / 100,
+      feesEC: Math.round(feesEC * 100) / 100,
+      gigsCompleted,
+    },
+    byMonth: [...byMonthMap.values()].sort((a, b) => b.month.localeCompare(a.month)).map(roundRow),
+  };
+}
+
+const EARNINGS_SIMULATED_NOTE = 'Simulated money — the Giggit Wallet ledger in the MVP moves no real money.';
+
+function earningsFor(giggerId) {
+  const state = load();
+  const gigger = state.giggers.find((entry) => entry.id === giggerId);
+  if (!gigger) throw new ValidationError('That Gigger was not found.');
+  const entries = ledgerEntriesExcludingSamples(state).filter((entry) => entry.giggerId === giggerId);
+  const summary = summarizeLedger(entries);
+  return {
+    gigger: publicGigger(gigger),
+    simulated: true,
+    note: EARNINGS_SIMULATED_NOTE,
+    totals: summary.totals,
+    byMonth: summary.byMonth,
+  };
+}
+
+function earningsAll() {
+  const state = load();
+  const entries = ledgerEntriesExcludingSamples(state);
+  const summary = summarizeLedger(entries);
+  const byGiggerMap = new Map();
+  for (const entry of entries) {
+    const row = byGiggerMap.get(entry.giggerId) || { giggerId: entry.giggerId, earnedEC: 0, feesEC: 0, gigsCompleted: 0 };
+    if (entry.type === 'release') {
+      row.earnedEC += entry.amountEC;
+      row.gigsCompleted += 1;
+    }
+    if (entry.type === 'fee') row.feesEC += entry.amountEC;
+    byGiggerMap.set(entry.giggerId, row);
+  }
+  const byGigger = [...byGiggerMap.values()]
+    .map((row) => {
+      const gigger = state.giggers.find((entry) => entry.id === row.giggerId);
+      return {
+        giggerId: row.giggerId,
+        giggerName: gigger ? gigger.name : 'Unknown',
+        earnedEC: Math.round(row.earnedEC * 100) / 100,
+        feesEC: Math.round(row.feesEC * 100) / 100,
+        gigsCompleted: row.gigsCompleted,
+      };
+    })
+    .sort((a, b) => b.earnedEC - a.earnedEC);
+  return {
+    simulated: true,
+    note: EARNINGS_SIMULATED_NOTE,
+    totals: summary.totals,
+    byMonth: summary.byMonth,
+    byGigger,
+    giggersWithEarnings: byGigger.length,
+  };
+}
+
+/* Demand heat map: gig demand by parish, then area. Ranked lists and
+   counts only — no map library, no invented GPS data. A gig counts
+   where it was posted. Sparse until real gigs exist, said in the UI. */
+function demandHeat() {
+  const state = load();
+  const gigs = state.gigs.filter((gig) => !gig.sample);
+  const parishMap = new Map();
+  for (const gig of gigs) {
+    const row = parishMap.get(gig.parish) || { parish: gig.parish, count: 0, areas: new Map() };
+    row.count += 1;
+    const area = (gig.area || '').trim() || '(no area given)';
+    row.areas.set(area, (row.areas.get(area) || 0) + 1);
+    parishMap.set(gig.parish, row);
+  }
+  const parishes = [...parishMap.values()]
+    .map((row) => ({
+      parish: row.parish,
+      count: row.count,
+      areas: [...row.areas.entries()]
+        .map(([area, count]) => ({ area, count }))
+        .sort((a, b) => b.count - a.count),
+    }))
+    .sort((a, b) => b.count - a.count);
+  const topAreas = parishes
+    .flatMap((row) => row.areas.map((area) => ({ parish: row.parish, area: area.area, count: area.count })))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+  return {
+    generatedAt: nowIso(),
+    totalGigs: gigs.length,
+    sparse: gigs.length < 10,
+    note: 'Demand is sparse until real gigs exist — counts below come from the live gig list, samples excluded. No invented GPS data: a gig counts where it was posted.',
+    parishes,
+    topAreas,
   };
 }
 
@@ -1472,6 +1792,28 @@ function getStats() {
     .reduce((sum, entry) => sum + entry.amountEC, 0);
   const byCategory = {};
   for (const gig of gigs) byCategory[gig.category] = (byCategory[gig.category] || 0) + 1;
+  /* Both-direction ratings (engine-match): customer→gigger stars and
+     gigger→customer stars, over real gigs only. Averages are the mean
+     of all stars in that direction, one decimal. */
+  const giggerStars = [];
+  const giggerIdsRated = new Set();
+  const customerStars = [];
+  const customerPhonesRated = new Set();
+  for (const entry of state.ratings) {
+    const gig = state.gigs.find((item) => item.id === entry.gigId);
+    if (!gig || gig.sample) continue;
+    if (entry.by === 'customer' && gig.giggerId) {
+      giggerStars.push(entry.stars);
+      giggerIdsRated.add(gig.giggerId);
+    }
+    if (entry.by === 'gigger') {
+      customerStars.push(entry.stars);
+      customerPhonesRated.add(gig.customerPhone);
+    }
+  }
+  const meanStars = (stars) => (stars.length
+    ? Math.round((stars.reduce((sum, n) => sum + n, 0) / stars.length) * 10) / 10
+    : null);
   return {
     generatedAt: nowIso(),
     samplesExcluded: { gigs: state.gigs.length - gigs.length, giggers: state.giggers.length - giggers.length },
@@ -1506,6 +1848,10 @@ function getStats() {
       completionRate: gigs.length ? Math.round((done.length / gigs.length) * 1000) / 1000 : null,
       releasedCount: released.length,
       disputedCount: disputed,
+      giggersRated: giggerIdsRated.size,
+      avgGiggerRating: meanStars(giggerStars),
+      customersRated: customerPhonesRated.size,
+      avgCustomerRating: meanStars(customerStars),
     },
     growth: {
       customersFirstGig: state.events.filter((entry) => entry.type === 'customer_first_gig').length,
@@ -1565,6 +1911,17 @@ module.exports = {
   CATEGORIES,
   MAX_CATEGORIES,
   PRICE_GUIDE,
+  PRICE_QUOTE_NOTE,
+  PARISH_FACTOR,
+  COMPLEXITY_MULTIPLIER,
+  priceQuote,
+  earningsFor,
+  earningsAll,
+  demandHeat,
+  resolveDispute,
+  DISPUTE_RESOLVE_DECISION_POINTS,
+  customerProfile,
+  customerRatings,
   COMMISSION_STANDARD,
   COMMISSION_VOLUME,
   COMMISSION_PRO,

@@ -165,3 +165,32 @@ input[type=text], input[type=tel], input[type=number], select, textarea, input[t
 /* SOS (slice 7) */
 .sos-panel { border: 2px solid #9b2c2c; border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: #fdf2f2; }
 .sos-panel h3 { color: #9b2c2c; margin-top: 0; }
+
+/* Demand heat map (engine-match): plain ranked bars, no map library. */
+.heat-bar { height: 10px; background: #e8e4d8; border-radius: 5px; overflow: hidden; margin: 2px 0 8px; }
+.heat-fill { height: 100%; background: #2f7d32; border-radius: 5px; }
+
+/* ---- Engine-match reskin (Nov 28): GoferHandy-like flow, Giggit brand ----
+   Same screens in the same order as the demo (home categories → location
+   → options → provider list → profile → booking review → live job →
+   completion → rating → invoice), same rounded app feel. Our own clean
+   code and Giggit colours throughout — no lifted Trioangle assets. */
+.tabs { position: sticky; bottom: 0; z-index: 40; background: var(--paper); padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); margin: 14px -14px 0; justify-content: center; border-top: 1px solid var(--line); }
+main { padding-bottom: 96px; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+.cat-tile { border: 2px solid var(--line); border-radius: 18px; padding: 14px 12px; text-align: left; cursor: pointer; font-family: inherit; background: #fff; box-shadow: var(--shadow-soft); min-height: 64px; }
+.cat-tile:active { transform: scale(.97); }
+.cat-tile.picked { border-color: var(--leaf); outline: 2px solid var(--leaf); }
+.cat-name { display: block; font-weight: 700; font-size: 15px; color: var(--ink); }
+.cat-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.step-head { font-size: 16px; margin: 20px 0 2px; color: var(--leaf-dark); }
+.provider-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-soft); }
+.provider-card.out-of-ring { opacity: .6; }
+.provider-top { display: flex; gap: 12px; align-items: flex-start; }
+.avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lime); color: var(--leaf-dark); font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.stars-line { color: var(--hibiscus); font-weight: 700; }
+.provider-actions { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.live-job { border: 2px solid var(--leaf); }
+.live-job .row { align-items: center; }
+.invoice { background: var(--cream); }
+.invoice p { margin: 6px 0; }

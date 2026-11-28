@@ -77,6 +77,10 @@ router.get('/api/giggit/meta', (req, res) => {
     maxCategories: store.MAX_CATEGORIES,
     categorySlotsFree: store.MAX_CATEGORIES - store.CATEGORIES.length,
     priceGuide: store.PRICE_GUIDE,
+    smartPricing: {
+      endpoint: '/api/giggit/price-quote',
+      note: 'Quote estimates use Tim\u2019s picks — replaceable, not market rates.',
+    },
     pricingModes: ['budget', 'quote'],
     usdRate: settings.usdRate,
     rateSource: settings.rateSource,
@@ -99,6 +103,17 @@ router.get('/api/giggit/meta', (req, res) => {
 
 router.get('/api/giggit/settings', (req, res) => {
   res.json(store.getSettings());
+});
+
+/* Smart price quote (engine-match): an EC$ range estimate before a
+   gig is posted. Read-only; no quote is a price until a gig posts. */
+router.get('/api/giggit/price-quote', (req, res) => {
+  try {
+    const { category, parish, complexity, distanceKm } = req.query;
+    res.json(store.priceQuote({ category, parish, complexity, distanceKm }));
+  } catch (err) {
+    badRequest(res, err);
+  }
 });
 
 router.put('/api/giggit/settings', throttleWrites, requireAdmin, (req, res) => {
@@ -359,6 +374,17 @@ router.post('/api/giggit/gigs/:id/dispute', throttleWrites, (req, res) => {
   }
 });
 
+/* Dispute resolve (engine-match): a STUB. It returns the decision
+   points and refuses to resolve — the resolver and the outcomes are
+   still Tee's call (D7). 409, not 200: nothing was resolved. */
+router.post('/api/giggit/gigs/:id/dispute/resolve', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    return res.status(409).json(store.resolveDispute(req.params.id));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
 router.post('/api/giggit/gigs/:id/cancel', throttleWrites, (req, res) => {
   try {
     const body = req.body || {};
@@ -407,6 +433,45 @@ router.post('/api/giggit/gigs/:id/messages', throttleWrites, (req, res) => {
 router.get('/api/giggit/wallet/:giggerId', requireAdmin, (req, res) => {
   try {
     res.json(store.walletFor(req.params.giggerId));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* Earnings reports (engine-match): per-Gigger and admin-wide, computed
+   over the SIMULATED ledger. Operator-only, like the wallet. */
+router.get('/api/giggit/earnings', requireAdmin, (req, res) => {
+  try {
+    res.json(store.earningsAll());
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.get('/api/giggit/earnings/:giggerId', requireAdmin, (req, res) => {
+  try {
+    res.json(store.earningsFor(req.params.giggerId));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* Demand heat map (engine-match): gig demand by parish, then area.
+   Operator-only — it is the operator's view of where demand sits. */
+router.get('/api/giggit/heatmap', requireAdmin, (req, res) => {
+  try {
+    res.json(store.demandHeat());
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* Customer profile (engine-match): a customer's earned score (from
+   Gigger ratings) and the ratings behind it. Operator-only — the
+   phone is the key, and phones are not public. */
+router.get('/api/giggit/customers/:phone', requireAdmin, (req, res) => {
+  try {
+    res.json(store.customerProfile(req.params.phone));
   } catch (err) {
     badRequest(res, err);
   }
