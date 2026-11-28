@@ -26,7 +26,8 @@
           "name": "Cleaning Certificate",
           "issuer": "St. Lucia Hospitality School"
         }
-      ]
+      ],
+      "status": "approved"
     },
     {
       "area": "Ciceron",
@@ -54,7 +55,8 @@
           "name": "Horticulture Certificate",
           "issuer": "Sir Arthur Lewis Community College"
         }
-      ]
+      ],
+      "status": "approved"
     },
     {
       "area": "Castries Town",
@@ -81,7 +83,8 @@
           "name": "Food Hygiene Certificate",
           "issuer": "Ministry of Health"
         }
-      ]
+      ],
+      "status": "approved"
     },
     {
       "id": "ggr-test1",
@@ -106,7 +109,8 @@
       "bio": "Test Gigger for the Giggit demo — not a real worker.",
       "gallery": [],
       "sample": false,
-      "createdAt": "2026-11-28T12:00:00.000Z"
+      "createdAt": "2026-11-28T12:00:00.000Z",
+      "status": "approved"
     },
     {
       "id": "ggr-test2",
@@ -131,7 +135,8 @@
       "bio": "Test Gigger for the Giggit demo — not a real worker.",
       "gallery": [],
       "sample": false,
-      "createdAt": "2026-11-28T12:00:00.000Z"
+      "createdAt": "2026-11-28T12:00:00.000Z",
+      "status": "approved"
     },
     {
       "id": "ggr-test3",
@@ -156,7 +161,8 @@
       "bio": "Test Gigger for the Giggit demo — not a real worker.",
       "gallery": [],
       "sample": false,
-      "createdAt": "2026-11-28T12:00:00.000Z"
+      "createdAt": "2026-11-28T12:00:00.000Z",
+      "status": "approved"
     }
   ],
   "gigs": [

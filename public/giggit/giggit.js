@@ -39,7 +39,9 @@ async function api(path, opts) {
   const merged = Object.assign({}, opts || {}, { headers: Object.assign(headers, (opts && opts.headers) || {}) });
   const res = await fetch(path, merged);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+  /* The resolve stub answers with `reason`, not `error` — surface it
+     too, so the refusal reads in plain words, not "Request failed". */
+  if (!res.ok) throw new Error(data.error || data.reason || ('Request failed (' + res.status + ')'));
   return data;
 }
 
@@ -178,13 +180,19 @@ function setWhoAmI(id) {
   if (detailId) openGig(detailId);
 }
 
+function accountStatusText(status) {
+  if (status === 'pending') return 'pending approval';
+  if (status === 'rejected') return 'not approved';
+  return 'approved';
+}
+
 function updateWhoAmI() {
   const sel = $('whoami');
   sel.innerHTML = '<option value="">— Pick who you are (MVP test, no accounts yet) —</option>'
     + giggers.map((g) => '<option value="' + esc(g.id) + '"' + (g.id === whoAmI ? ' selected' : '') + '>'
       + esc(g.name) + ' — ' + esc(g.skills.join(', ')) + '</option>').join('');
   const me = giggers.find((g) => g.id === whoAmI);
-  $('whoami-label').textContent = me ? (me.name + ' (Level ' + me.tier + ', ' + esc(me.parish) + ')') : 'nobody yet';
+  $('whoami-label').textContent = me ? (me.name + ' (Level ' + me.tier + ', ' + accountStatusText(me.status) + ', ' + esc(me.parish) + ')') : 'nobody yet';
 }
 
 let pendingPhoto = null;
@@ -367,11 +375,15 @@ function whenChanged() {
 
 function gigCard(g) {
   const me = giggers.find((entry) => entry.id === whoAmI);
-  const canAccept = role === 'gigger' && g.status === 'open' && me && me.skills.includes(g.category) && g.pricingMode !== 'quote';
-  const canReject = role === 'gigger' && g.status === 'open' && me && me.skills.includes(g.category) && g.pricingMode !== 'quote';
+  const canAccept = role === 'gigger' && g.status === 'open' && me && me.status === 'approved' && me.skills.includes(g.category) && g.pricingMode !== 'quote';
+  const canReject = role === 'gigger' && g.status === 'open' && me && me.status === 'approved' && me.skills.includes(g.category) && g.pricingMode !== 'quote';
   const passed = me && (g.rejections || []).some((r) => r.giggerId === me.id);
   const acceptHint = role === 'gigger' && g.status === 'open' && whoAmI && !canAccept && g.pricingMode !== 'quote'
     ? '<div class="hint">You do not list ' + esc(g.category) + ' — add the skill to accept this one.</div>' : '';
+  /* Pro test script: a pending account sees plainly why it cannot
+     accept — the admin has not approved it yet. */
+  const pendingHint = role === 'gigger' && g.status === 'open' && me && me.status !== 'approved'
+    ? '<div class="hint">Your account is ' + esc(accountStatusText(me.status)) + ' — you cannot accept gigs until the admin approves you.</div>' : '';
   const quoteHint = role === 'gigger' && g.status === 'open' && g.pricingMode === 'quote' && me && me.skills.includes(g.category)
     ? '<div class="hint">This gig is asking for quotes — open it to send yours.</div>' : '';
   return '<div class="card">'
@@ -386,7 +398,7 @@ function gigCard(g) {
     + '<p>' + esc(g.description) + '</p>'
     + '<p><span class="status ' + esc(g.status) + '">' + esc(statusLabel(g.status)) + '</span>'
     + (g.giggerName ? ' • <b>' + esc(g.giggerName) + '</b>' : '') + '</p>'
-    + acceptHint + quoteHint
+    + acceptHint + pendingHint + quoteHint
     + '<button class="btn small" type="button" onclick="openGig(\'' + esc(g.id) + '\')">Open</button> '
     + (canAccept ? '<button class="btn small leaf" type="button" onclick="acceptGig(\'' + esc(g.id) + '\')">Accept this gig</button>' : '')
     + (canReject && !passed ? ' <button class="btn small ghost" type="button" onclick="rejectGig(\'' + esc(g.id) + '\')">Pass on this gig</button>' : '')
@@ -452,7 +464,8 @@ function renderGiggers() {
     + (giggers.length ? giggers.map((g) =>
       '<div class="card"><h3>' + esc(g.name) + ' '
       + (g.sample ? '<span class="badge sample">SAMPLE</span>' : '')
-      + ' <span class="badge tier">LEVEL ' + g.tier + '</span></h3>'
+      + ' <span class="badge tier">LEVEL ' + g.tier + '</span>'
+      + ' <span class="badge">' + esc(accountStatusText(g.status)) + '</span></h3>'
       + '<div class="meta">' + esc(g.parish) + (g.area ? ' — ' + esc(g.area) : '')
       + (g.ratingAvg != null ? ' • ★ ' + g.ratingAvg + ' (' + g.ratingCount + ')' : '')
       + ' • ' + g.gigsCompleted + ' gigs done</div>'
@@ -476,7 +489,8 @@ async function openGigger(id) {
   const isMine = g.id === whoAmI;
   let html = '<div class="card"><h3>' + esc(g.name) + ' '
     + (g.sample ? '<span class="badge sample">SAMPLE</span>' : '')
-    + ' <span class="badge tier">LEVEL ' + g.tier + '</span>' + (g.pro ? ' <span class="badge tier">PRO</span>' : '') + '</h3>'
+    + ' <span class="badge tier">LEVEL ' + g.tier + '</span>' + (g.pro ? ' <span class="badge tier">PRO</span>' : '')
+    + ' <span class="badge">' + esc(accountStatusText(g.status)) + '</span></h3>'
     + '<div class="meta">' + esc(g.parish) + (g.area ? ' — ' + esc(g.area) : '')
     + (g.ratingAvg != null ? ' • ★ ' + g.ratingAvg + ' (' + g.ratingCount + ' ratings)' : ' • No ratings yet')
     + ' • ' + g.gigsCompleted + ' gigs done</div>'
@@ -503,6 +517,17 @@ async function openGigger(id) {
       + '<label for="profile-photo">Add a photo (up to 6)</label><input type="file" id="profile-photo" accept="image/*">'
       + '<div class="hint" id="profile-photo-status"></div>'
       + '<div id="profile-msg" class="msg"></div>';
+  }
+  /* Pro test script: the admin moves a Gigger's tier by hand from the
+     profile. Tier 1 is ID only; 2 adds skills + reference; 3 adds a
+     background check + portfolio. */
+  if (role === 'admin') {
+    html += '<h3>Admin — verification tier</h3>'
+      + '<p class="meta">Level 1: ID only. Level 2: + skills &amp; reference. Level 3: + background check &amp; portfolio. Tier moves by hand — nothing here auto-verifies a document.</p>'
+      + '<label for="tier-select-' + esc(g.id) + '">Tier</label><select id="tier-select-' + esc(g.id) + '">'
+      + [1, 2, 3].map((t) => '<option value="' + t + '"' + (g.tier === t ? ' selected' : '') + '>Level ' + t + '</option>').join('')
+      + '</select> <button class="btn small leaf" type="button" onclick="setGiggerTierAdmin(\'' + esc(g.id) + '\')">Set tier</button> '
+      + (g.status === 'pending' ? '<button class="btn small leaf" type="button" onclick="approveGigger(\'' + esc(g.id) + '\')">Approve account</button> <button class="btn small danger" type="button" onclick="rejectGigger(\'' + esc(g.id) + '\')">Reject</button>' : '');
   }
   html += '<p><button class="btn ghost small" type="button" onclick="closeGiggerDetail()">Back to Giggers</button></p></div>';
   $('gigger-detail').innerHTML = html;
@@ -585,6 +610,10 @@ async function renderMyGigs() {
 function saveClientIdentity() {
   clientName = ($('client-name') || {}).value.trim();
   clientPhone = ($('client-phone') || {}).value.trim();
+  if (clientName.length < 2) {
+    alert('Give your name so the Gigger knows who you are.');
+    return;
+  }
   if (clientPhone.length < 7) {
     alert('Give a phone number so your gigs can be matched to you.');
     return;
@@ -592,7 +621,48 @@ function saveClientIdentity() {
   localStorage.setItem('giggit-client-name', clientName);
   localStorage.setItem('giggit-client-phone', clientPhone);
   fillClientIdentity();
-  renderMyGigs();
+  /* Pro test script: saving here also creates the customer account
+     (starts pending — the admin approves it, then you can post). */
+  signupCustomer().then(() => renderMyGigs());
+}
+
+async function signupCustomer() {
+  try {
+    const data = await api('/api/giggit/customers/signup', {
+      method: 'POST', body: JSON.stringify({ name: clientName, phone: clientPhone }),
+    });
+    const status = data.customer.status;
+    const el = $('client-status');
+    if (el) {
+      el.textContent = status === 'approved'
+        ? 'Account: approved — you can post.'
+        : status === 'rejected'
+          ? 'Account: not approved — contact the operator.'
+          : 'Account: pending approval — the admin approves it, then you can post.';
+    }
+    return data;
+  } catch (err) {
+    const el = $('client-status');
+    if (el) el.textContent = 'Could not create the account — ' + err.message;
+    throw err;
+  }
+}
+
+async function refreshClientStatus() {
+  const el = $('client-status');
+  if (!el) return;
+  if (!clientPhone) { el.textContent = ''; return; }
+  try {
+    const data = await api('/api/giggit/customer-status?phone=' + encodeURIComponent(clientPhone));
+    const status = data.customer.status;
+    el.textContent = status === 'approved'
+      ? 'Account: approved — you can post.'
+      : status === 'rejected'
+        ? 'Account: not approved — contact the operator.'
+        : 'Account: pending approval — the admin approves it, then you can post.';
+  } catch (err) {
+    el.textContent = 'No customer account under this phone yet — create one above.';
+  }
 }
 
 function fillClientIdentity() {
@@ -602,6 +672,7 @@ function fillClientIdentity() {
   if (formName && clientName) formName.value = clientName;
   const formPhone = $('gig-phone');
   if (formPhone && clientPhone) formPhone.value = clientPhone;
+  refreshClientStatus();
 }
 
 /* ---- Admin view: all gigs table (desktop) + overview ---- */
@@ -640,6 +711,40 @@ async function renderAdmin() {
   } catch (err) {
     heat = null;
   }
+  /* Approvals + disputes (pro test script): operator-only endpoints,
+     so a missing token leaves these cards with a plain hint. */
+  let approvals = null;
+  try {
+    approvals = await api('/api/giggit/admin/approvals');
+  } catch (err) {
+    approvals = null;
+  }
+  let disputes = null;
+  try {
+    disputes = (await api('/api/giggit/admin/disputes')).gigs || [];
+  } catch (err) {
+    disputes = null;
+  }
+  const tokenSaved = !!(localStorage.getItem('giggit-admin-token') || '');
+  const approvalsHtml = approvals === null
+    ? '<p class="meta">Approvals need the operator token — save it above.</p>'
+    : ((approvals.giggers.length + approvals.customers.length) === 0
+      ? '<p class="meta">No accounts waiting — every signup is approved or rejected.</p>'
+      : (approvals.giggers.map((g) => '<div class="approval-row"><b>' + esc(g.name) + '</b> — Gigger, Level ' + g.tier + ', ' + esc(g.parish) + (g.area ? ' — ' + esc(g.area) : '') + ' • ' + esc(g.skills.join(', '))
+        + '<br><span class="meta">ID: ' + esc(g.idType || '—') + ' ' + esc(g.idNumber || '') + (g.proofOfAddress ? ' • Proof of address: ' + esc(g.proofOfAddress) : '') + (g.taxReg ? ' • Tax reg: ' + esc(g.taxReg) : '') + (g.reference ? ' • Reference: ' + esc(g.reference) : '') + (g.backgroundCheck ? ' • Background check: ' + esc(g.backgroundCheck) : '') + '</span>'
+        + '<br><button class="btn small leaf" type="button" onclick="approveGigger(\'' + esc(g.id) + '\')">Approve</button> <button class="btn small danger" type="button" onclick="rejectGigger(\'' + esc(g.id) + '\')">Reject</button></div>').join('')
+        + approvals.customers.map((c) => '<div class="approval-row"><b>' + esc(c.name || '—') + '</b> — Customer, ' + esc(c.phone)
+        + '<br><button class="btn small leaf" type="button" onclick="approveCustomer(\'' + esc(c.phone) + '\')">Approve</button> <button class="btn small danger" type="button" onclick="rejectCustomer(\'' + esc(c.phone) + '\')">Reject</button></div>').join('')));
+  const disputesHtml = disputes === null
+    ? '<p class="meta">Disputes need the operator token — save it above.</p>'
+    : (disputes.length === 0
+      ? '<p class="meta">No disputed gigs — nothing frozen right now.</p>'
+      : disputes.map((g) => '<div class="dispute-row"><b>' + esc(g.title) + '</b> — ' + esc(g.category) + ' • ' + esc(moneyEC(g.escrow ? g.escrow.amountEC : g.priceEC)) + ' frozen'
+        + '<br><span class="meta">Customer: ' + esc(g.customerName || '—') + ' • Gigger: ' + esc(g.giggerName || '—') + '</span>'
+        + (g.dispute ? '<br><b>Reason (' + esc(g.dispute.by) + '):</b> ' + esc(g.dispute.reason)
+          + (g.dispute.hasPhoto ? '<br><img class="thumb" src="/api/giggit/gigs/' + esc(g.id) + '/dispute-photo' + (g.customerPhone ? '?customerPhone=' + encodeURIComponent(g.customerPhone) : '') + '" alt="Photo of the problem">' : '<br><span class="meta">No photo attached.</span>') : '')
+        + '<br><span class="meta">Resolve: release / refund / split / redo — decided by Musty admin, Tee operator, or both (Tee’s call). Not wired in this build.</span> '
+        + '<button class="btn small ghost" type="button" onclick="tryResolve(\'' + esc(g.id) + '\')">Try resolve</button></div>').join(''));
   const cats = (meta && meta.categories) || [];
   let rows = adminGigs.slice();
   if (adminFilter.status) rows = rows.filter((g) => g.status === adminFilter.status);
@@ -648,7 +753,20 @@ async function renderAdmin() {
     const needle = adminFilter.q.trim().toLowerCase();
     rows = rows.filter((g) => (g.title + ' ' + g.description).toLowerCase().includes(needle));
   }
-  el.innerHTML = '<div class="card"><h3>All gigs (' + rows.length + ')</h3>'
+  el.innerHTML = '<div class="card"><h3>Operator access</h3>'
+    + '<p class="meta">Admin work (approvals, disputes, settings, promos) and the phone-number lane need the operator token. Enter it once — it stays on this device until you clear it.</p>'
+    + '<div class="row"><div><label>Operator token</label><input type="password" id="admin-token" maxlength="100" value="' + esc(localStorage.getItem('giggit-admin-token') || '') + '" placeholder="Paste the operator token"></div></div>'
+    + '<p><button class="btn small leaf" type="button" onclick="saveAdminToken()">Save token</button> <button class="btn small ghost" type="button" onclick="clearAdminToken()">Clear token</button></p>'
+    + '<div id="admin-token-msg" class="msg"></div>'
+    + (tokenSaved ? '<p class="hint">Token saved on this device — approvals and disputes below are live.</p>' : '<p class="hint">No token saved — the approvals and disputes cards below will say so.</p>')
+    + '</div>'
+    + '<div class="card"><h3>Pending approvals — accounts waiting (' + (approvals ? (approvals.giggers.length + approvals.customers.length) : '—') + ')</h3>'
+    + '<p class="meta">New Giggers and new customers start pending. Approve them and they can match and post; reject them and they cannot. Existing accounts are already approved.</p>'
+    + approvalsHtml + '</div>'
+    + '<div class="card"><h3>Disputes — frozen escrow (' + (disputes ? disputes.length : '—') + ')</h3>'
+    + '<p class="meta">A customer marking a gig unsat freezes the money here. The admin sees the reason + photo + frozen amount. Resolve itself is not built — Tee decides who resolves and how.</p>'
+    + disputesHtml + '</div>'
+    + '<div class="card"><h3>All gigs (' + rows.length + ')</h3>'
     + '<div class="row"><div><label>Status</label><select id="admin-status" onchange="adminFilterChanged()">'
     + '<option value="">All statuses</option>'
     + ['open', 'accepted', 'in_progress', 'completion_requested', 'completed', 'released', 'disputed', 'cancelled'].map((s) => '<option value="' + s + '"' + (adminFilter.status === s ? ' selected' : '') + '>' + statusLabel(s) + '</option>').join('')
@@ -660,11 +778,6 @@ async function renderAdmin() {
     + (rows.length ? '<div class="table-wrap"><table class="admin-table"><thead><tr><th>Gig</th><th>Category</th><th>Customer</th><th>Gigger</th><th>Status</th><th>Price</th><th>Posted</th></tr></thead><tbody>'
       + rows.map((g) => '<tr onclick="openGig(\'' + esc(g.id) + '\')"><td><b>' + esc(g.title) + '</b>' + (g.sample ? ' <span class="badge sample">SAMPLE</span>' : '') + '</td><td>' + esc(g.category) + '</td><td>' + esc(g.customerName || '—') + '</td><td>' + esc(g.giggerName || '—') + '</td><td><span class="status ' + esc(g.status) + '">' + esc(statusLabel(g.status)) + '</span></td><td>' + esc(moneyText(g)) + '</td><td>' + esc(new Date(g.createdAt).toLocaleDateString()) + '</td></tr>').join('')
       + '</tbody></table></div>' : '<div class="card">No gigs match those filters.</div>')
-    + '<div class="card"><h3>Operator access</h3>'
-    + '<p class="meta">Admin writes (settings, promos) and the phone-number lane need the operator token. Enter it once — it stays on this device until you clear it.</p>'
-    + '<div class="row"><div><label>Operator token</label><input type="password" id="admin-token" maxlength="100" value="' + esc(localStorage.getItem('giggit-admin-token') || '') + '" placeholder="Paste the operator token"></div></div>'
-    + '<p><button class="btn small leaf" type="button" onclick="saveAdminToken()">Save token</button> <button class="btn small ghost" type="button" onclick="clearAdminToken()">Clear token</button></p>'
-    + '<div id="admin-token-msg" class="msg"></div></div>'
     + '<div class="card"><h3>Promo codes</h3>'
     + (promos.length ? promos.map((p) => '<p><b>' + esc(p.code) + '</b> — ' + p.percentOff + '% off • used ' + p.uses + (p.maxUses != null ? ' / ' + p.maxUses : ' (unlimited)') + (p.note ? ' • ' + esc(p.note) : '') + '</p>').join('') : '<p class="meta">No promo codes yet — create one below and hand it out.</p>')
     + '<div class="row"><div><label>Code</label><input type="text" id="promo-code" maxlength="20" placeholder="SAVE10"></div>'
@@ -693,6 +806,72 @@ async function renderAdmin() {
         + (heat.parishes.length ? heat.parishes.map((p) => '<p><b>' + esc(p.parish) + '</b> — ' + p.count + ' gig' + (p.count === 1 ? '' : 's') + '</p><div class="heat-bar"><div class="heat-fill" style="width:' + Math.max(4, Math.round((p.count / heat.totalGigs) * 100)) + '%"></div></div>' + p.areas.map((a) => '<p class="meta">↳ ' + esc(a.area) + ' — ' + a.count + '</p>').join('')).join('') : '<p class="meta">No gigs posted yet.</p>')
       : '<p class="meta">Heat map needs the operator token — save it above.</p>')
     + '</div>';
+}
+
+/* ---- Admin approvals + dispute resolve stub (pro test script) ----
+   Approve/reject flips an account's status. tryResolve is the stub:
+   it calls the real endpoint and shows the refusal in plain words —
+   resolve is Tee's call, not this build's. */
+async function approveGigger(id) {
+  try {
+    await api('/api/giggit/admin/giggers/' + encodeURIComponent(id) + '/approve', { method: 'POST' });
+    await loadGiggers();
+    renderAdmin();
+  } catch (err) {
+    alert('Approve failed — ' + err.message);
+  }
+}
+
+async function rejectGigger(id) {
+  if (!confirm('Reject this Gigger account? They will not be able to accept gigs.')) return;
+  try {
+    await api('/api/giggit/admin/giggers/' + encodeURIComponent(id) + '/reject', { method: 'POST' });
+    await loadGiggers();
+    renderAdmin();
+  } catch (err) {
+    alert('Reject failed — ' + err.message);
+  }
+}
+
+async function approveCustomer(phone) {
+  try {
+    await api('/api/giggit/admin/customers/' + encodeURIComponent(phone) + '/approve', { method: 'POST' });
+    renderAdmin();
+  } catch (err) {
+    alert('Approve failed — ' + err.message);
+  }
+}
+
+async function rejectCustomer(phone) {
+  if (!confirm('Reject this customer account? They will not be able to post gigs.')) return;
+  try {
+    await api('/api/giggit/admin/customers/' + encodeURIComponent(phone) + '/reject', { method: 'POST' });
+    renderAdmin();
+  } catch (err) {
+    alert('Reject failed — ' + err.message);
+  }
+}
+
+async function tryResolve(id) {
+  try {
+    await api('/api/giggit/gigs/' + encodeURIComponent(id) + '/dispute/resolve', { method: 'POST' });
+    alert('Resolve went through — unexpected. Tell the operator.');
+  } catch (err) {
+    alert(err.message || 'Resolve is not built yet.');
+  }
+}
+
+async function setGiggerTierAdmin(id) {
+  const tier = Number(($('tier-select-' + id) || {}).value || 0);
+  if (![1, 2, 3].includes(tier)) return;
+  try {
+    await api('/api/giggit/admin/giggers/' + encodeURIComponent(id) + '/tier', { method: 'POST', body: JSON.stringify({ tier }) });
+    await loadGiggers();
+    renderGiggers();
+    openGigger(id);
+  } catch (err) {
+    alert('Tier change failed — ' + err.message);
+  }
 }
 
 async function saveSosSettings() {
@@ -793,6 +972,16 @@ async function openGig(id) {
     lastActionNote = '';
   }
   html += progressSteps(g);
+  /* Pro test script: the Gigger's waiting state, in plain words —
+     not just a status label. At completion_requested the job is done
+     and the customer has to verify; at completed it is verified and
+     the money is counting down the dispute window. */
+  if (isMine && g.status === 'completion_requested') {
+    html += '<div class="waiting-banner"><b>Waiting for the customer to verify.</b> You marked the job done — the customer enters the completion code to confirm it is satisfactory. The money stays in escrow until then.</div>';
+  }
+  if (isMine && g.status === 'completed') {
+    html += '<div class="waiting-banner"><b>Verified satisfactory — funds release after the dispute window.</b> The customer confirmed the job. The money releases ' + esc(timeLeft(g.escrow && g.escrow.releaseAt)) + ' — check your wallet then.</div>';
+  }
   /* Live job (engine-match reskin): the demo's Call / Message row.
      Message is the in-app chat (real). Call is a direct device call
      to the other side's number (real) — number masking is coming
@@ -841,6 +1030,18 @@ async function openGig(id) {
         ? '<br>Paid out ' + esc(moneyEC(g.escrow.payoutEC)) + ' to the Gigger, commission ' + esc(moneyEC(g.escrow.commissionEC)) + ' (' + Math.round((g.escrow.commissionRate || 0) * 100) + '%).'
         : '')
       + '</div>';
+  }
+  /* Dispute detail (pro test script): the UNSAT, in the open — the
+     client's reason, the photo if one was attached, and the frozen
+     escrow amount. What happens next is the admin's call, not this
+     page's: resolve is not wired. */
+  if (g.status === 'disputed' && g.dispute) {
+    html += '<div class="dispute-detail"><h3>Disputed — escrow frozen</h3>'
+      + '<p><b>From:</b> ' + esc(g.dispute.by) + ' • ' + esc(new Date(g.dispute.at).toLocaleString()) + '</p>'
+      + '<p><b>Reason:</b> ' + esc(g.dispute.reason) + '</p>'
+      + (g.dispute.hasPhoto ? '<p><img class="thumb" src="/api/giggit/gigs/' + esc(g.id) + '/dispute-photo' + disputePhotoQs(g) + '" alt="Photo of the problem"></p>' : '<p class="meta">No photo attached.</p>')
+      + (g.escrow ? '<p><b>Frozen escrow:</b> ' + esc(moneyEC(g.escrow.amountEC)) + '</p>' : '')
+      + '<p class="meta">Resolve is not wired in this build — the admin decides release, refund, split or redo (Tee’s call). The money stays frozen until then.</p></div>';
   }
   /* Invoice (engine-match reskin): the demo's receipt screen — job
      total, promo, commission, payout. Simulated money, said so. */
@@ -902,9 +1103,16 @@ async function openGig(id) {
       + '<input type="text" id="confirm-code" maxlength="6" inputmode="numeric" placeholder="6 digits"> '
       + '<button class="btn leaf" type="button" onclick="confirmComplete(\'' + esc(g.id) + '\')">Confirm — release to escrow window</button>';
   }
-  if (g.status === 'completed') {
+  if (g.status === 'completed' && clientPhone && g.customerPhone === clientPhone) {
     html += '<p>' + esc(timeLeft(g.escrow && g.escrow.releaseAt)) + '</p>'
-      + '<button class="btn danger" type="button" onclick="disputeGig(\'' + esc(g.id) + '\')">Dispute this gig</button> ';
+      + '<div class="dispute-form"><h3>Not satisfied? Say so — this freezes the money.</h3>'
+      + '<label for="dispute-reason">What went wrong?</label>'
+      + '<textarea id="dispute-reason" maxlength="500" placeholder="e.g. The lawn was only half cut, and the gate is still broken."></textarea>'
+      + '<label for="dispute-photo">Photo of the problem (optional)</label>'
+      + '<input type="file" id="dispute-photo" accept="image/jpeg,image/png,image/webp" onchange="handleDisputePhotoInput(event)">'
+      + '<div class="hint" id="dispute-photo-status"></div>'
+      + '<button class="btn danger" type="button" onclick="submitDispute(\'' + esc(g.id) + '\')">Mark unsat — dispute this gig</button> '
+      + '<span class="hint">Disputing freezes the escrow. The admin sees your reason + photo and decides what happens next — release, refund, split or redo.</span></div>';
   }
   if (['open', 'accepted', 'in_progress', 'completion_requested'].includes(g.status)) {
     html += '<button class="btn ghost" type="button" onclick="cancelGig(\'' + esc(g.id) + '\')">Cancel gig</button>';
@@ -1297,11 +1505,58 @@ async function confirmComplete(id) {
   await gigAction(id, 'confirm-complete', { code });
 }
 
-async function disputeGig(id) {
-  const reason = prompt('What went wrong? (short, plain words)');
-  if (reason === null) return;
+/* ---- UNSAT / dispute with a photo (pro test script) ----
+   Same photo rule as gig photos: JPEG/PNG/WebP, under 2 MB. The
+   reason is required; the photo is optional. Disputing freezes the
+   escrow — resolve stays a stub (Tee's call). */
+let pendingDisputePhoto = null;
+
+function handleDisputePhotoInput(event) {
+  const file = event.target.files && event.target.files[0];
+  const status = $('dispute-photo-status');
+  pendingDisputePhoto = null;
+  if (!file) {
+    if (status) status.textContent = '';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    if (status) status.textContent = 'That photo is over 2 MB — pick a smaller one.';
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingDisputePhoto = { name: file.name, type: file.type, dataUrl: reader.result };
+    if (status) status.textContent = 'Photo attached (' + Math.round(file.size / 1024) + ' KB).';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitDispute(id) {
+  const reason = (($('dispute-reason') || {}).value || '').trim();
+  if (!reason) {
+    alert('Say what went wrong first — the admin needs the reason.');
+    return;
+  }
   const by = whoAmI ? 'gigger' : 'customer';
-  await gigAction(id, 'dispute', { by, reason, giggerId: whoAmI || '', customerPhone: clientPhone || '' });
+  await gigAction(id, 'dispute', { by, reason, photo: pendingDisputePhoto, giggerId: whoAmI || '', customerPhone: clientPhone || '' });
+  pendingDisputePhoto = null;
+}
+
+/* Query string for the dispute-photo <img>: the endpoint only serves
+   the photo to a party of the gig (or the admin, by header — an <img>
+   cannot send a header, so the admin view passes the gig's customer
+   phone instead). */
+function disputePhotoQs(g) {
+  const params = new URLSearchParams();
+  if (role === 'admin') {
+    if (g.customerPhone) params.set('customerPhone', g.customerPhone);
+  } else {
+    if (clientPhone) params.set('customerPhone', clientPhone);
+    if (whoAmI) params.set('giggerId', whoAmI);
+  }
+  const qs = params.toString();
+  return qs ? '?' + qs : '';
 }
 
 async function cancelGig(id) {
@@ -1382,6 +1637,10 @@ async function registerGigger(event) {
     area: $('reg-area').value,
     idType: $('reg-idtype').value,
     idNumber: $('reg-idnum').value,
+    proofOfAddress: $('reg-proof').value,
+    taxReg: $('reg-taxreg').value,
+    reference: $('reg-reference').value,
+    backgroundCheck: $('reg-bgcheck').value,
     skills,
     certifications: $('reg-certs').value.split(',').map((s) => s.trim()).filter(Boolean),
     bio: $('reg-bio').value,
@@ -1395,7 +1654,9 @@ async function registerGigger(event) {
        needed. You are now Testing as the Gigger you just made, and
        Find work shows the gigs you can accept. */
     setWhoAmI(data.gigger.id);
-    showMsg('reg-msg', 'Welcome in, ' + data.gigger.name + ' — you are Level 1 and signed in as yourself. Your gigs are on Find work — accept one to start.', true);
+    /* Pro test script: a new account is PENDING — say so plainly, with
+       the next step (admin approval) in the same line. */
+    showMsg('reg-msg', 'Welcome in, ' + data.gigger.name + ' — you are Level 1 and signed in as yourself. Your account is PENDING approval: the admin checks your ID and documents, then approves you — then you can accept gigs on Find work.', true);
     $('reg-form').reset();
     pendingGallery = [];
     $('gallery-previews').innerHTML = '';
@@ -1417,6 +1678,7 @@ async function registerGigger(event) {
 function startDemoTest(asRole) {
   setRole(asRole);
   if (asRole === 'client') showTab('post');
+  else if (asRole === 'admin') showTab('admin');
   else showTab('giggers');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

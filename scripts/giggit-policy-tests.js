@@ -15,7 +15,7 @@
  */
 
 const {
-  assert, assertEq, req, adminHeaders, runSuite, tweakLiveData,
+  assert, assertEq, req, adminHeaders, approveGigger, runSuite, tweakLiveData,
 } = require('./giggit-test-helpers');
 
 const PORT = 3103;
@@ -47,6 +47,9 @@ function gigBody(overrides = {}) {
 async function registerGigger(port, overrides = {}) {
   const r = await req(port, 'POST', '/api/giggit/giggers', giggerBody(overrides));
   assertEq(r.status, 201, 'register test gigger');
+  /* Pro test script: a new signup starts PENDING — approve before it
+     can match, accept or quote. */
+  await approveGigger(port, r.json.gigger.id);
   return r.json.gigger;
 }
 
@@ -87,6 +90,9 @@ const checks = [
     const ok = await req(port, 'POST', '/api/giggit/giggers', giggerBody());
     assertEq(ok.status, 201, 'a valid ID registers');
     S.gigger = ok.json.gigger;
+    /* Pro test script: S.gigger accepts later (release runs) — approve
+       it now, like the operator would. */
+    await approveGigger(port, S.gigger.id);
     const list = await req(port, 'GET', '/api/giggit/giggers');
     assert(!JSON.stringify(list.json).includes('POL1234'), 'no ID number anywhere in the giggers list');
     const prof = await req(port, 'GET', `/api/giggit/giggers/${S.gigger.id}`);

@@ -17,7 +17,7 @@
  */
 
 const {
-  assert, assertEq, req, adminHeaders, runSuite, tweakLiveData,
+  assert, assertEq, req, adminHeaders, approveGigger, runSuite, tweakLiveData,
 } = require('./giggit-test-helpers');
 
 const PORT = 3102;
@@ -90,9 +90,14 @@ const checks = [
       assert(r.json.gigger.id, `${g.name} gets an id`);
       assertEq(r.json.gigger.tier, 1, `${g.name} starts at tier 1`);
       assertEq(r.json.gigger.pro, false, `${g.name} is not Pro`);
+      /* Pro test script: a new signup starts PENDING — the admin
+         approves it before it can match or accept. */
+      assertEq(r.json.gigger.status, 'pending', `${g.name} starts pending approval`);
       assert(!('phone' in r.json.gigger), `${g.name} phone is not in the public profile`);
       assert(!('idNumber' in r.json.gigger), `${g.name} ID number is not in the public profile`);
       g.id = r.json.gigger.id;
+      const approved = await approveGigger(port, g.id);
+      assertEq(approved.status, 'approved', `${g.name} is approved by the admin`);
     }
   }],
 
