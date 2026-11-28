@@ -1,14 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="description" content="Investor Portfolio — TAIG &amp; Associates. The whole idea under Nebula, the lanes, the funding menu as a system, win conditions, live proof, and the ask: 20 minutes. For Lucas Wyman, Jason Engelhardt, and others like them — builders and backers." />
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="Investor Portfolio — TAIG &amp; Associates. The whole idea under Nebula, the lanes, the funding menu as a system, win conditions, live proof, and the ask: 20 minutes. For Lucas Wyman, Jason Engelhardt, and others like them — builders and backers." name="description"/>
 <title>Investor Portfolio — TAIG &amp; Associates</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
     --navy:#182941; --navy-deep:#0E1A2C; --navy-panel:#1F3350; --navy-panel2:#243A5C;
@@ -124,351 +125,580 @@
   @media (max-width:640px){
     .updates li{ grid-template-columns:1fr; gap:4px; }
   }
+
+  .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
+  .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
+  .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
+  .level-switch .level-note{ color:var(--muted); font-size:15px; }
 </style>
 </head>
 <body>
 <nav class="topnav"><div class="topnav-inner">
-  <a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
-  <a class="navlink" href="#umbrella">The whole idea</a>
-  <a class="navlink" href="#menu">The lanes</a>
-  <a class="navlink" href="#funding-system">The funding system</a>
-  <a class="navlink" href="#updates">Updates</a>
-  <a class="navlink" href="#destinations">Destinations</a>
-  <a class="navlink" href="#win-conditions">Win conditions</a>
-  <a class="navlink" href="#proof">Proof</a>
-  <a class="navlink" href="#dogfooding">Built with Nebula</a>
-  <a class="navlink" href="#ask">The ask</a>
-  <a class="navlink" href="/tag-hub/">Tag Hub →</a>
+<a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
+<a class="navlink" href="#umbrella">The whole idea</a>
+<a class="navlink" href="#menu">The lanes</a>
+<a class="navlink" href="#funding-system">The funding system</a>
+<a class="navlink" href="#updates">Updates</a>
+<a class="navlink" href="#destinations">Destinations</a>
+<a class="navlink" href="#win-conditions">Win conditions</a>
+<a class="navlink" href="#proof">Proof</a>
+<a class="navlink" href="#dogfooding">Built with Nebula</a>
+<a class="navlink" href="#ask">The ask</a>
+<a class="navlink" href="/tag-hub/">Tag Hub →</a>
 </div></nav>
-
-<div class="wrap">
+<div class="wrap"><div aria-label="Reading level" class="level-switch" role="group">
+<span class="level-label">Reading level:</span>
+<button aria-pressed="true" data-set-level="original" type="button">Original</button>
+<button aria-pressed="false" data-set-level="gina" type="button">Gina</button>
+<span class="level-note">Gina: plain language, no tech talk.</span>
+</div>
 <header class="hero">
-  <p class="eyebrow">TAIG &amp; Associates · Investor Portfolio — made for Lucas, and others like him — builders and backers</p>
-  <h1>Investor <span>Portfolio.</span></h1>
-  <p class="tagline">This is not a presentation you say no to and walk away from.</p>
-  <p class="herosub">This site was made for Lucas and others like him — people who build and people who back — to show them our vision. This portfolio is where the work happens, in public. New entries go at the top of the log as they happen. The numbers below are real — sourced, or one of my locked prices, or labeled an assumption. If a number is wrong, the source next to it is where to check it. Prove this wrong. One system at the top — Nebula — and a menu of lanes below it. Each lane has its own page. Pick one, or fund the whole.</p>
-  <div class="herometa">
-    <span class="livebadge">● LIVE — updated as the work happens</span>
-    <span class="v1badge">Last update: Nov 28, 2026</span>
-    <span class="v1badge">Sanil Dale Tison — TAIG &amp; Associates</span>
-  </div>
-  <blockquote class="philosophy">
+<p class="eyebrow">TAIG &amp; Associates · Investor Portfolio — made for Lucas, and others like him — builders and backers</p>
+<h1>Investor <span>Portfolio.</span></h1>
+<p class="tagline">This is not a presentation you say no to and walk away from.</p>
+<div data-level="original"><p class="herosub">This site was made for Lucas and others like him — people who build and people who back — to show them our vision. This portfolio is where the work happens, in public. New entries go at the top of the log as they happen. The numbers below are real — sourced, or one of my locked prices, or labeled an assumption. If a number is wrong, the source next to it is where to check it. Prove this wrong. One system at the top — Nebula — and a menu of lanes below it. Each lane has its own page. Pick one, or fund the whole.</p></div><div data-level="gina" hidden=""><p class="herosub">This site is for Lucas and people like him — people who build things and people who put money into things. It shows them what we're building. Everything here is out in the open. New updates go at the top of the list as they happen. The numbers below are real — they come from a source, or they're one of my set prices, or they're marked as a guess. If a number is wrong, the source next to it is where to check it. Prove me wrong. One system sits at the top — Nebula — and a list of businesses sits under it. Each business has its own page. Pick one, or back the whole thing.</p></div>
+<div class="herometa">
+<span class="livebadge">● LIVE — updated as the work happens</span>
+<span class="v1badge">Last update: Nov 28, 2026</span>
+<span class="v1badge">Sanil Dale Tison — TAIG &amp; Associates</span>
+</div>
+<blockquote class="philosophy">
     "I will always have ideas — let's turn that into a product or money making thing."
     <span class="who">— Sanil "Tee" Tison, from his notebook, Nov 28, 2026</span>
-  </blockquote>
+</blockquote>
 </header>
-
 <section id="umbrella">
-  <h2>The whole <span>idea</span></h2>
-  <p class="section-sub">Everything on this page sits under one umbrella.</p>
-  <div class="card">
-    <p class="kicker">Nebula — the operating system for building software with AI</p>
-    <h3>The system that <span>builds all of it</span></h3>
-    <p>Nebula is an operating system for building software with AI — created by Sanil Dale Tison. It is not AI. It is the system that runs the AI: intent first, verified before execution, then the build, with proof at every step. Every piece below — the IT shop, the label, the sports software, the marketplace, the Hive itself — is built with it, and run by it.</p>
-    <p>The whole idea, in one line: <b>one operator, one system, as many pieces as the system can carry.</b> Read the system itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" target="_blank" rel="noopener">The RFC — the way I use AI →</a></p>
-  </div>
+<h2>The whole <span>idea</span></h2>
+<p class="section-sub">Everything on this page sits under one umbrella.</p>
+<div data-level="original"><div class="card">
+<p class="kicker">Nebula — the operating system for building software with AI</p>
+<h3>The system that <span>builds all of it</span></h3>
+<p>Nebula is an operating system for building software with AI — created by Sanil Dale Tison. It is not AI. It is the system that runs the AI: intent first, verified before execution, then the build, with proof at every step. Every piece below — the IT shop, the label, the sports software, the marketplace, the Hive itself — is built with it, and run by it.</p>
+<p>The whole idea, in one line: <b>one operator, one system, as many pieces as the system can carry.</b> Read the system itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">The RFC — the way I use AI →</a></p>
+</div></div><div data-level="gina" hidden=""><div class="card">
+<p class="kicker">Nebula — the step-by-step way to build software with AI</p>
+<h3>The system that <span>builds all of it</span></h3>
+<p>Nebula is a step-by-step way of building software with AI. Sanil Dale Tison made it. It is not AI itself. It is the method that runs the AI: first you say clearly what you want, then you check it before anything gets built, then you build it, and you show proof at every step. Every business below — the computer-help shop, the record label, the sports software, the gig marketplace, the Hive itself — was built with it, and runs on it.</p>
+<p>The whole idea, in one line: <b>one person, one method, as many businesses as the method can carry.</b> Read the method itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">The RFC — the way I use AI →</a></p>
+</div></div>
 </section>
-
 <section id="menu">
-  <h2>The <span>lanes</span></h2>
-  <p class="section-sub">Pick one — or fund it any of the five ways below. Each lane is a real business with a real year-5 number behind it — base case, July 2030–July 2031, from the projections — or an explicit note where there is no number. Every lane has its own page: lanes that already live somewhere keep that page, and the new ones live under this portfolio. What's on this site, straight from the notebook: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC — plus the stadium build.</p>
-  <div class="menu-grid">
-    <div class="piece featured">
-      <p class="kicker">Headline lane</p>
-      <h3>Giggit — <span>the marketplace</span></h3>
-      <p class="num">$411K <small>year 5, base case</small></p>
-      <p class="state"><b>State:</b> Live MVP. January 2027 test with Tee + Musty only, pretend money, no public. Commissions 15% / 10% / 5%.</p>
-      <p class="state"><b>What has to be true:</b> the cold start solved — 150 gigs a day across the Caribbean. Biggest upside on this page, least certain.</p>
-      <a class="lane-link" href="https://taigtsp.duckdns.org/giggit/">Open the Giggit page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">TAIG ITS</p>
-      <h3>The IT shop — <span>MSP</span></h3>
-      <p class="num">$343K <small>year 5, base case</small></p>
-      <p class="state"><b>State:</b> $0 recurring revenue. Last paid work: G&amp;H Tires, ~$400 one-time — proof of work, not the win.</p>
-      <p class="state"><b>Win:</b> first signed retainer, $500/mo minimum, recurring payment.</p>
-      <a class="lane-link" href="/investor-portfolio/its/">Open the TAIG ITS page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">Diamond IQ</p>
-      <h3>The sports <span>software</span></h3>
-      <p class="num">$40K <small>year 5, base case</small></p>
-      <p class="state"><b>State:</b> Shrimp Analyst report and PSIS training app live now. $11 a month per team; 300 paying teams by year 5.</p>
-      <p class="state"><b>Win:</b> a coach or front-office person using the read to make a decision.</p>
-      <a class="lane-link" href="https://taigtsp.duckdns.org/shrimp-report/">Analyst report →</a> · <a class="lane-link" href="https://taigtsp.duckdns.org/psis/">PSIS app →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">TAIG Promotions</p>
-      <h3>The marketing <span>shop</span></h3>
-      <p class="num">$120K <small>year 5, base case</small></p>
-      <p class="state"><b>State:</b> cards and demo sites are tools, not the win. The win hasn't landed yet.</p>
-      <p class="state"><b>Win:</b> a client who paid <i>and</i> got a customer from the work.</p>
-      <a class="lane-link" href="/investor-portfolio/promotions/">Open the Promotions page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">COTT / TAIG TAN</p>
-      <h3>The label — <span>Jay Garrett</span></h3>
-      <p class="num">$10K <small>year 5, base case</small></p>
-      <p class="state"><b>State:</b> album out, ISRC confirmed, Luminate forms filed (Jay's word). No chart spot, no royalty yet.</p>
-      <p class="state"><b>Win:</b> Jay charting, or the first music royalty.</p>
-      <a class="lane-link" href="/investor-portfolio/cott/">Open the COTT page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">The Hive</p>
-      <h3>The whole — <span>all of it, together</span></h3>
-      <p class="num">$923K <small>year 5, base case — combined total</small></p>
-      <p class="state"><b>State:</b> 123 PIOs — the workspace where the work is filed, every project, every bubble, in public.</p>
-      <p class="state"><b>Win:</b> fund the Hive and you're backing all of it at once. The $923K is the all-lanes combined total, not Hive-only revenue.</p>
-      <a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">TAIG2K</p>
-      <h3>TAIG2K as a <span>software company</span></h3>
-      <p class="num">$451K <small>year 5, base case — software products combined</small></p>
-      <p class="state"><b>State:</b> two live products — Diamond IQ and Giggit, built and shipped by TAIG2K.</p>
-      <p class="state"><b>Win:</b> no separate win — TAIG2K wins when its products win. The $451K is those two lanes added together ($40K + $411K), labeled as combined, not a separate forecast.</p>
-      <a class="lane-link" href="/investor-portfolio/taig2k/">Open the TAIG2K page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">Other TAIG2K products</p>
-      <h3>The next <span>products</span></h3>
-      <p class="num">No number <small>yet</small></p>
-      <p class="state"><b>State:</b> DIME is a tracking model, not a money model yet — NFL 50–55–2, −$1,050; college 34–26–1, +$540. PSIS lives inside Diamond IQ.</p>
-      <p class="state"><b>Win:</b> DIME — a full season at 52.4%+ against the spread.</p>
-      <a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">Nebula OS</p>
-      <h3>The system <span>underneath</span></h3>
-      <p class="num">No separate <small>number</small></p>
-      <p class="state"><b>State:</b> runs the whole portfolio — this page, Giggit, the Shrimp report, PSIS, DIME, all built the Nebula way.</p>
-      <p class="state"><b>Win:</b> runs for other people — level 5. No separate year-5 number: it is the system underneath the whole.</p>
-      <a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">The RFC</p>
-      <h3>The way <span>I use AI</span></h3>
-      <p class="num">The system <small>document</small></p>
-      <p class="state"><b>State:</b> public, CC BY, “prove this wrong” standard. The rules Nebula runs on, written down.</p>
-      <p class="state"><b>Win:</b> the standard every document and build on this page is held to.</p>
-      <a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
-    </div>
-    <div class="piece">
-      <p class="kicker">Stadium</p>
-      <h3>The stadium <span>build</span></h3>
-      <p class="num">No separate <small>number</small></p>
-      <p class="state"><b>State:</b> capitalizing on the Jacksonville stadium build — vendor doors, JSEB, second-tier work. Small money now with potential to grow, not prime contracts.</p>
-      <p class="state"><b>What counts:</b> vendor doors opening, second-tier work landing. All active Jaguars pitches are on hold — this is the build, not a pitch.</p>
-      <a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
-    </div>
-  </div>
-  <div class="ways">
-    <h3>How to fund — <span>five ways</span></h3>
-    <div class="way"><b>Fund all</b> — back the whole thing. The Hive, $923K combined year 5.</div>
-    <div class="way"><b>Fund some</b> — pick two or three pieces off the menu.</div>
-    <div class="way"><b>Fund a package</b> — a bundle of pieces, put together as one.</div>
-    <div class="way"><b>Fund a hive member</b> — back one person on the team and their work.</div>
-    <div class="way"><b>Fund a bubble</b> — the smallest fundable unit: one tree bubble, one PIO idea. One idea, one price, one result.</div>
-  </div>
-  <div class="firstdibs">
-    <b>First dibs.</b> Fund one idea and you get first dibs on investing in any of the other ideas — the Hive and the rest.
-  </div>
+<h2>The <span>lanes</span></h2>
+<div data-level="original"><p class="section-sub">Pick one — or fund it any of the five ways below. Each lane is a real business with a real year-5 number behind it — base case, July 2030–July 2031, from the projections — or an explicit note where there is no number. Every lane has its own page: lanes that already live somewhere keep that page, and the new ones live under this portfolio. What's on this site, straight from the notebook: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC — plus the stadium build.</p></div><div data-level="gina" hidden=""><p class="section-sub">Pick one — or back it any of the five ways below. Each business is real, with a real year-5 number behind it — what it could bring in by 2031, in the middle case, from the projections — or a clear note where there is no number. Every business has its own page. Straight from the notebook: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC — plus the stadium build.</p></div>
+<div class="menu-grid">
+<div data-level="original"><div class="piece featured">
+<p class="kicker">Headline lane</p>
+<h3>Giggit — <span>the marketplace</span></h3>
+<p class="num">$411K <small>year 5, base case</small></p>
+<p class="state"><b>State:</b> Live MVP. January 2027 test with Tee + Musty only, pretend money, no public. Commissions 15% / 10% / 5%.</p>
+<p class="state"><b>What has to be true:</b> the cold start solved — 150 gigs a day across the Caribbean. Biggest upside on this page, least certain.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/giggit/">Open the Giggit page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece featured">
+<p class="kicker">Headline lane</p>
+<h3>Giggit — <span>the marketplace</span></h3>
+<p class="num">$411K <small>year 5, middle case</small></p>
+<p class="state"><b>Where it stands:</b> the app is live and working. January 2027 test with Tee and Musty only, pretend money, no public yet. Tee's cut: 15% / 10% / 5%.</p>
+<p class="state"><b>What has to happen:</b> the cold start solved — 150 jobs a day across the Caribbean. Biggest upside on this page, least certain.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/giggit/">Open the Giggit page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">TAIG ITS</p>
+<h3>The IT shop — <span>MSP</span></h3>
+<p class="num">$343K <small>year 5, base case</small></p>
+<p class="state"><b>State:</b> $0 recurring revenue. Last paid work: G&amp;H Tires, ~$400 one-time — proof of work, not the win.</p>
+<p class="state"><b>Win:</b> first signed retainer, $500/mo minimum, recurring payment.</p>
+<a class="lane-link" href="/investor-portfolio/its/">Open the TAIG ITS page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">TAIG ITS</p>
+<h3>The computer-help <span>shop</span></h3>
+<p class="num">$343K <small>year 5, middle case</small></p>
+<p class="state"><b>Where it stands:</b> no money coming in every month yet. Last paid job: G&amp;H Tires, about $400 one time — proof the work is real, not the win.</p>
+<p class="state"><b>Win:</b> first signed customer who pays every month, $500 a month at least.</p>
+<a class="lane-link" href="/investor-portfolio/its/">Open the TAIG ITS page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Diamond IQ</p>
+<h3>The sports <span>software</span></h3>
+<p class="num">$40K <small>year 5, base case</small></p>
+<p class="state"><b>State:</b> Shrimp Analyst report and PSIS training app live now. $11 a month per team; 300 paying teams by year 5.</p>
+<p class="state"><b>Win:</b> a coach or front-office person using the read to make a decision.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/shrimp-report/">Analyst report →</a> · <a class="lane-link" href="https://taigtsp.duckdns.org/psis/">PSIS app →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Diamond IQ</p>
+<h3>The sports <span>software</span></h3>
+<p class="num">$40K <small>year 5, middle case</small></p>
+<p class="state"><b>Where it stands:</b> the Shrimp report and the PSIS training app are live now. $11 a month per team; 300 paying teams by year 5.</p>
+<p class="state"><b>Win:</b> a coach or a front-office person uses the read to make a decision.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/shrimp-report/">Analyst report →</a> · <a class="lane-link" href="https://taigtsp.duckdns.org/psis/">PSIS app →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">TAIG Promotions</p>
+<h3>The marketing <span>shop</span></h3>
+<p class="num">$120K <small>year 5, base case</small></p>
+<p class="state"><b>State:</b> cards and demo sites are tools, not the win. The win hasn't landed yet.</p>
+<p class="state"><b>Win:</b> a client who paid <i>and</i> got a customer from the work.</p>
+<a class="lane-link" href="/investor-portfolio/promotions/">Open the Promotions page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">TAIG Promotions</p>
+<h3>The marketing <span>shop</span></h3>
+<p class="num">$120K <small>year 5, middle case</small></p>
+<p class="state"><b>Where it stands:</b> business cards and demo sites are tools, not the win. The win hasn't landed yet.</p>
+<p class="state"><b>Win:</b> a client who paid <i>and</i> got a customer from the work.</p>
+<a class="lane-link" href="/investor-portfolio/promotions/">Open the Promotions page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">COTT / TAIG TAN</p>
+<h3>The label — <span>Jay Garrett</span></h3>
+<p class="num">$10K <small>year 5, base case</small></p>
+<p class="state"><b>State:</b> album out, ISRC confirmed, Luminate forms filed (Jay's word). No chart spot, no royalty yet.</p>
+<p class="state"><b>Win:</b> Jay charting, or the first music royalty.</p>
+<a class="lane-link" href="/investor-portfolio/cott/">Open the COTT page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">COTT / TAIG TAN</p>
+<h3>The label — <span>Jay Garrett</span></h3>
+<p class="num">$10K <small>year 5, middle case</small></p>
+<p class="state"><b>Where it stands:</b> album out, the song's official code confirmed, Jay says he filed both forms. No chart spot, no music money yet.</p>
+<p class="state"><b>Win:</b> Jay on the charts, or the first music money.</p>
+<a class="lane-link" href="/investor-portfolio/cott/">Open the COTT page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">The Hive</p>
+<h3>The whole — <span>all of it, together</span></h3>
+<p class="num">$923K <small>year 5, base case — combined total</small></p>
+<p class="state"><b>State:</b> 123 PIOs — the workspace where the work is filed, every project, every bubble, in public.</p>
+<p class="state"><b>Win:</b> fund the Hive and you're backing all of it at once. The $923K is the all-lanes combined total, not Hive-only revenue.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">The Hive</p>
+<h3>The whole — <span>all of it, together</span></h3>
+<p class="num">$923K <small>year 5, middle case — all the lanes added up</small></p>
+<p class="state"><b>Where it stands:</b> 123 project ideas filed — the workspace where the work is kept, every project, every idea, in public.</p>
+<p class="state"><b>Win:</b> back the Hive and you're backing all of it at once. The $923K is all the lanes added together, not Hive-only money.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">TAIG2K</p>
+<h3>TAIG2K as a <span>software company</span></h3>
+<p class="num">$451K <small>year 5, base case — software products combined</small></p>
+<p class="state"><b>State:</b> two live products — Diamond IQ and Giggit, built and shipped by TAIG2K.</p>
+<p class="state"><b>Win:</b> no separate win — TAIG2K wins when its products win. The $451K is those two lanes added together ($40K + $411K), labeled as combined, not a separate forecast.</p>
+<a class="lane-link" href="/investor-portfolio/taig2k/">Open the TAIG2K page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">TAIG2K</p>
+<h3>TAIG2K as a <span>software company</span></h3>
+<p class="num">$451K <small>year 5, middle case — the software products added up</small></p>
+<p class="state"><b>Where it stands:</b> two live products — Diamond IQ and Giggit, built and shipped by TAIG2K.</p>
+<p class="state"><b>Win:</b> no separate win — TAIG2K wins when its products win. The $451K is those two lanes added together ($40K + $411K), marked as added up, not a separate guess.</p>
+<a class="lane-link" href="/investor-portfolio/taig2k/">Open the TAIG2K page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Other TAIG2K products</p>
+<h3>The next <span>products</span></h3>
+<p class="num">No number <small>yet</small></p>
+<p class="state"><b>State:</b> DIME is a tracking model, not a money model yet — NFL 50–55–2, −$1,050; college 34–26–1, +$540. PSIS lives inside Diamond IQ.</p>
+<p class="state"><b>Win:</b> DIME — a full season at 52.4%+ against the spread.</p>
+<a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Other TAIG2K products</p>
+<h3>The next <span>products</span></h3>
+<p class="num">No number <small>yet</small></p>
+<p class="state"><b>Where it stands:</b> DIME is a way to track picks, not a way to make money yet — NFL 50–55–2, down $1,050; college 34–26–1, up $540. PSIS lives inside Diamond IQ.</p>
+<p class="state"><b>Win:</b> DIME — a full season picking right 52.4% of the time or better.</p>
+<a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Nebula OS</p>
+<h3>The system <span>underneath</span></h3>
+<p class="num">No separate <small>number</small></p>
+<p class="state"><b>State:</b> runs the whole portfolio — this page, Giggit, the Shrimp report, PSIS, DIME, all built the Nebula way.</p>
+<p class="state"><b>Win:</b> runs for other people — level 5. No separate year-5 number: it is the system underneath the whole.</p>
+<a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Nebula OS</p>
+<h3>The system <span>underneath</span></h3>
+<p class="num">No separate <small>number</small></p>
+<p class="state"><b>Where it stands:</b> it runs the whole portfolio — this page, Giggit, the Shrimp report, PSIS, DIME, all built the Nebula way.</p>
+<p class="state"><b>Win:</b> it runs for other people — level 5. No separate year-5 number: it is the system under the whole thing.</p>
+<a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">The RFC</p>
+<h3>The way <span>I use AI</span></h3>
+<p class="num">The system <small>document</small></p>
+<p class="state"><b>State:</b> public, CC BY, “prove this wrong” standard. The rules Nebula runs on, written down.</p>
+<p class="state"><b>Win:</b> the standard every document and build on this page is held to.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">The RFC</p>
+<h3>The way <span>I use AI</span></h3>
+<p class="num">The written <small>rules</small></p>
+<p class="state"><b>Where it stands:</b> public, free for anyone to use as long as they say who made it, “prove this wrong” standard. The rules Nebula runs on, written down.</p>
+<p class="state"><b>Win:</b> the standard every document and build on this page is held to.</p>
+<a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Stadium</p>
+<h3>The stadium <span>build</span></h3>
+<p class="num">No separate <small>number</small></p>
+<p class="state"><b>State:</b> capitalizing on the Jacksonville stadium build — vendor doors, JSEB, second-tier work. Small money now with potential to grow, not prime contracts.</p>
+<p class="state"><b>What counts:</b> vendor doors opening, second-tier work landing. All active Jaguars pitches are on hold — this is the build, not a pitch.</p>
+<a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Stadium</p>
+<h3>The stadium <span>build</span></h3>
+<p class="num">No separate <small>number</small></p>
+<p class="state"><b>Where it stands:</b> making the most of the Jacksonville stadium build — getting in with the vendors, the city's small-business program, second-level work. Small money now with room to grow, not the big prime contracts.</p>
+<p class="state"><b>What counts:</b> vendor doors opening, second-level work landing. All Jaguars pitches are on hold — this is the build, not a pitch.</p>
+<a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
+</div></div>
+</div>
+<div data-level="original"><div class="ways">
+<h3>How to fund — <span>five ways</span></h3>
+<div class="way"><b>Fund all</b> — back the whole thing. The Hive, $923K combined year 5.</div>
+<div class="way"><b>Fund some</b> — pick two or three pieces off the menu.</div>
+<div class="way"><b>Fund a package</b> — a bundle of pieces, put together as one.</div>
+<div class="way"><b>Fund a hive member</b> — back one person on the team and their work.</div>
+<div class="way"><b>Fund a bubble</b> — the smallest fundable unit: one tree bubble, one PIO idea. One idea, one price, one result.</div>
+</div></div><div data-level="gina" hidden=""><div class="ways">
+<h3>How to back it — <span>five ways</span></h3>
+<div class="way"><b>Back it all</b> — back the whole thing. The Hive, $923K added up in year 5.</div>
+<div class="way"><b>Back some</b> — pick two or three pieces off the list.</div>
+<div class="way"><b>Back a bundle</b> — a set of pieces, put together as one.</div>
+<div class="way"><b>Back a Hive member</b> — back one person on the team and their work.</div>
+<div class="way"><b>Back a bubble</b> — the smallest piece you can back: one idea on the tree. One idea, one price, one result.</div>
+</div></div>
+<div data-level="original"><div class="firstdibs">
+<b>First dibs.</b> Fund one idea and you get first dibs on investing in any of the other ideas — the Hive and the rest.
+  </div></div><div data-level="gina" hidden=""><div class="firstdibs">
+<b>First dibs.</b> Back one idea and you get first pick on putting money into any of the other ideas — the Hive and the rest.
+  </div></div>
 </section>
-
 <section id="funding-system">
-  <h2>The funding <span>system</span></h2>
-  <p class="section-sub">The funding menu is a system, not a list. Name the system, then run the same eight questions Tee runs on every build. In plain language:</p>
-  <div class="table-scroll">
-  <table class="sys-table">
-    <thead><tr><th>Property</th><th>What it is here</th></tr></thead>
-    <tbody>
-      <tr><td><b>Inputs</b></td><td>A backer's pick — which lane, package, Hive member, or bubble — plus the amount and a way to reach them. The pick comes in by email or phone to Tee: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</td></tr>
-      <tr><td><b>Engine</b></td><td>Tee matches the pick to the lane, package, member, or bubble, and prices the work. Nothing moves without Tee's word — no pick funds itself.</td></tr>
-      <tr><td><b>Outputs</b></td><td>Funded work, proof in the updates log, and first-dibs standing for the backer on the other ideas.</td></tr>
-      <tr><td><b>Feedback</b></td><td>The updates log at the top of this page shows what the money did, newest first, with the proof linked next to it. If the work stalls, the log shows that too.</td></tr>
-      <tr><td><b>Controls</b></td><td>Tee approves every entry before it shows. Nothing auto-lists a funder or a commitment. The first-dibs term is the standing rule: fund one idea, get first dibs on any of the others.</td></tr>
-      <tr><td><b>Memory</b></td><td>The funding-intent log below. Every pick that Tee approves is recorded here, so the history of who backed what is on the page, not in somebody's inbox.</td></tr>
-      <tr><td><b>Boundary</b></td><td>What it funds: the lanes on this page, and only them. What it doesn't fund: no guaranteed returns — no return figure is promised anywhere on this page — and no Jaguars pitch; all active Jaguars pitches are on hold.</td></tr>
-      <tr><td><b>Environment</b></td><td>This portfolio, the Hive it lives in, and the markets the lanes live in — Jacksonville small business, the Caribbean gig market, baseball, music, and the stadium build going up around all of it.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <div class="ways">
-    <h3>The five ways, <span>spelled out</span></h3>
-    <div class="way"><b>Fund all</b> — <b>What it funds:</b> the whole thing, the Hive, $923K combined year 5. <b>What the funder gets:</b> a stake in every lane at once, and the updates log as the record of all of it. <b>First dibs:</b> already holds first dibs on everything, because everything is funded. <b>How it's recorded:</b> one entry in the funding-intent log, approved by Tee, listing the whole.</div>
-    <div class="way"><b>Fund some</b> — <b>What it funds:</b> two or three lanes off the menu, picked by the backer. <b>What the funder gets:</b> those lanes' work and proof, and first dibs on the lanes not picked. <b>First dibs:</b> applies to every other idea, including the ones not funded this round. <b>How it's recorded:</b> one log entry per lane picked, approved by Tee.</div>
-    <div class="way"><b>Fund a package</b> — <b>What it funds:</b> a bundle of lanes put together as one — e.g. the software pair (Diamond IQ + Giggit) or the steady pair (ITS + Promotions). <b>What the funder gets:</b> the bundle as one piece, priced as one piece. <b>First dibs:</b> applies to every idea outside the bundle. <b>How it's recorded:</b> one log entry naming the bundle and its lanes, approved by Tee.</div>
-    <div class="way"><b>Fund a Hive member</b> — <b>What it funds:</b> one person on the team and their work — the Hive is the matchmaker, an investor funds a piece attached to a Hive member. <b>What the funder gets:</b> that member's work, and first dibs on the rest of the Hive. <b>First dibs:</b> applies to the other members' ideas too. <b>How it's recorded:</b> one log entry naming the member and the piece, approved by Tee.</div>
-    <div class="way"><b>Fund a bubble</b> — <b>What it funds:</b> the smallest fundable unit: one tree bubble, one PIO idea. One idea, one price, one result. <b>What the funder gets:</b> that one idea built, and first dibs on every other idea on the tree. <b>First dibs:</b> this is where it starts — fund one bubble, get first dibs on the rest. <b>How it's recorded:</b> one log entry naming the bubble / PIO, approved by Tee.</div>
-  </div>
-  <div class="card" style="margin-top:16px;">
-    <p class="kicker">Funding-intent log</p>
-    <h3>No entries <span>yet</span></h3>
-    <p>This log starts empty, on purpose. How it works, in plain language:</p>
-    <ul>
-      <li><b>You pick.</b> Tell Tee which lane, package, Hive member, or bubble — by email or phone.</li>
-      <li><b>Tee confirms.</b> He matches the pick to the work and agrees the amount and what it funds.</li>
-      <li><b>Then it shows here.</b> Only after Tee approves it does an entry appear in this log.</li>
-    </ul>
-    <p>Nothing here auto-lists a funder or a commitment. No name and no number appears on this page until Tee puts it here.</p>
-  </div>
+<h2>The funding <span>system</span></h2>
+<div data-level="original"><p class="section-sub">The funding menu is a system, not a list. Name the system, then run the same eight questions Tee runs on every build. In plain language:</p></div><div data-level="gina" hidden=""><p class="section-sub">The funding list is a system, not just a list. Name the system, then run the same eight questions Tee runs on every build. In plain words:</p></div>
+<div data-level="original"><div class="table-scroll">
+<table class="sys-table">
+<thead><tr><th>Property</th><th>What it is here</th></tr></thead>
+<tbody>
+<tr><td><b>Inputs</b></td><td>A backer's pick — which lane, package, Hive member, or bubble — plus the amount and a way to reach them. The pick comes in by email or phone to Tee: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</td></tr>
+<tr><td><b>Engine</b></td><td>Tee matches the pick to the lane, package, member, or bubble, and prices the work. Nothing moves without Tee's word — no pick funds itself.</td></tr>
+<tr><td><b>Outputs</b></td><td>Funded work, proof in the updates log, and first-dibs standing for the backer on the other ideas.</td></tr>
+<tr><td><b>Feedback</b></td><td>The updates log at the top of this page shows what the money did, newest first, with the proof linked next to it. If the work stalls, the log shows that too.</td></tr>
+<tr><td><b>Controls</b></td><td>Tee approves every entry before it shows. Nothing auto-lists a funder or a commitment. The first-dibs term is the standing rule: fund one idea, get first dibs on any of the others.</td></tr>
+<tr><td><b>Memory</b></td><td>The funding-intent log below. Every pick that Tee approves is recorded here, so the history of who backed what is on the page, not in somebody's inbox.</td></tr>
+<tr><td><b>Boundary</b></td><td>What it funds: the lanes on this page, and only them. What it doesn't fund: no guaranteed returns — no return figure is promised anywhere on this page — and no Jaguars pitch; all active Jaguars pitches are on hold.</td></tr>
+<tr><td><b>Environment</b></td><td>This portfolio, the Hive it lives in, and the markets the lanes live in — Jacksonville small business, the Caribbean gig market, baseball, music, and the stadium build going up around all of it.</td></tr>
+</tbody>
+</table>
+</div></div><div data-level="gina" hidden=""><div class="card">
+<p><b>What goes in.</b> Your pick — which business, bundle, team member, or idea — plus the amount and a way to reach you. Your pick comes in by email or phone to Tee: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p><b>What happens.</b> Tee matches your pick to the business, bundle, member, or idea, and sets the price for the work. Nothing moves without Tee's word — no pick funds itself.</p>
+<p><b>What comes out.</b> Work that got paid for, proof in the updates list, and first pick for you on the other ideas.</p>
+<p><b>How we know it's working.</b> The updates list at the top of this page shows what the money did, newest first, with the proof linked next to it. If the work stalls, the list shows that too.</p>
+<p><b>The rules.</b> Tee approves every entry before it shows. Nothing lists a backer or a promise on its own. The first-dibs rule stands: back one idea, get first pick on any of the others.</p>
+<p><b>The record.</b> The funding log below. Every pick Tee approves is written down here, so the history of who backed what is on the page, not in somebody's inbox.</p>
+<p><b>The limits.</b> What it pays for: the businesses on this page, and only them. What it doesn't pay for: no promised returns — no return number is promised anywhere on this page — and no Jaguars pitch; all Jaguars pitches are on hold.</p>
+<p><b>The world around it.</b> This portfolio, the Hive it lives in, and the markets the businesses live in — Jacksonville small business, the Caribbean gig market, baseball, music, and the stadium build going up around all of it.</p>
+</div></div>
+<div data-level="original"><div class="ways">
+<h3>The five ways, <span>spelled out</span></h3>
+<div class="way"><b>Fund all</b> — <b>What it funds:</b> the whole thing, the Hive, $923K combined year 5. <b>What the funder gets:</b> a stake in every lane at once, and the updates log as the record of all of it. <b>First dibs:</b> already holds first dibs on everything, because everything is funded. <b>How it's recorded:</b> one entry in the funding-intent log, approved by Tee, listing the whole.</div>
+<div class="way"><b>Fund some</b> — <b>What it funds:</b> two or three lanes off the menu, picked by the backer. <b>What the funder gets:</b> those lanes' work and proof, and first dibs on the lanes not picked. <b>First dibs:</b> applies to every other idea, including the ones not funded this round. <b>How it's recorded:</b> one log entry per lane picked, approved by Tee.</div>
+<div class="way"><b>Fund a package</b> — <b>What it funds:</b> a bundle of lanes put together as one — e.g. the software pair (Diamond IQ + Giggit) or the steady pair (ITS + Promotions). <b>What the funder gets:</b> the bundle as one piece, priced as one piece. <b>First dibs:</b> applies to every idea outside the bundle. <b>How it's recorded:</b> one log entry naming the bundle and its lanes, approved by Tee.</div>
+<div class="way"><b>Fund a Hive member</b> — <b>What it funds:</b> one person on the team and their work — the Hive is the matchmaker, an investor funds a piece attached to a Hive member. <b>What the funder gets:</b> that member's work, and first dibs on the rest of the Hive. <b>First dibs:</b> applies to the other members' ideas too. <b>How it's recorded:</b> one log entry naming the member and the piece, approved by Tee.</div>
+<div class="way"><b>Fund a bubble</b> — <b>What it funds:</b> the smallest fundable unit: one tree bubble, one PIO idea. One idea, one price, one result. <b>What the funder gets:</b> that one idea built, and first dibs on every other idea on the tree. <b>First dibs:</b> this is where it starts — fund one bubble, get first dibs on the rest. <b>How it's recorded:</b> one log entry naming the bubble / PIO, approved by Tee.</div>
+</div></div><div data-level="gina" hidden=""><div class="ways">
+<h3>The five ways, <span>spelled out</span></h3>
+<div class="way"><b>Back it all</b> — <b>What it pays for:</b> the whole thing, the Hive, $923K added up in year 5. <b>What you get:</b> a stake in every business at once, and the updates list as the record of all of it. <b>First dibs:</b> you already have first pick on everything, because everything is backed. <b>How it's written down:</b> one entry in the funding log, approved by Tee, listing the whole.</div>
+<div class="way"><b>Back some</b> — <b>What it pays for:</b> two or three businesses off the list, picked by you. <b>What you get:</b> those businesses' work and proof, and first pick on the ones you didn't pick. <b>First dibs:</b> it covers every other idea, including the ones not backed this round. <b>How it's written down:</b> one log entry per business picked, approved by Tee.</div>
+<div class="way"><b>Back a bundle</b> — <b>What it pays for:</b> a set of businesses put together as one — for example the software pair (Diamond IQ + Giggit) or the steady pair (ITS + Promotions). <b>What you get:</b> the bundle as one piece, priced as one piece. <b>First dibs:</b> it covers every idea outside the bundle. <b>How it's written down:</b> one log entry naming the bundle and its businesses, approved by Tee.</div>
+<div class="way"><b>Back a Hive member</b> — <b>What it pays for:</b> one person on the team and their work — the Hive brings people together, a backer puts money into a piece tied to a Hive member. <b>What you get:</b> that member's work, and first pick on the rest of the Hive. <b>First dibs:</b> it covers the other members' ideas too. <b>How it's written down:</b> one log entry naming the member and the piece, approved by Tee.</div>
+<div class="way"><b>Back a bubble</b> — <b>What it pays for:</b> the smallest piece you can back: one idea on the tree. One idea, one price, one result. <b>What you get:</b> that one idea built, and first pick on every other idea on the tree. <b>First dibs:</b> this is where it starts — back one bubble, get first pick on the rest. <b>How it's written down:</b> one log entry naming the idea, approved by Tee.</div>
+</div></div>
+<div data-level="original"><div class="card" style="margin-top:16px;">
+<p class="kicker">Funding-intent log</p>
+<h3>No entries <span>yet</span></h3>
+<p>This log starts empty, on purpose. How it works, in plain language:</p>
+<ul>
+<li><b>You pick.</b> Tell Tee which lane, package, Hive member, or bubble — by email or phone.</li>
+<li><b>Tee confirms.</b> He matches the pick to the work and agrees the amount and what it funds.</li>
+<li><b>Then it shows here.</b> Only after Tee approves it does an entry appear in this log.</li>
+</ul>
+<p>Nothing here auto-lists a funder or a commitment. No name and no number appears on this page until Tee puts it here.</p>
+</div></div><div data-level="gina" hidden=""><div class="card" style="margin-top:16px;">
+<p class="kicker">Funding log</p>
+<h3>No entries <span>yet</span></h3>
+<p>This log starts empty, on purpose. How it works, in plain words:</p>
+<ul>
+<li><b>You pick.</b> Tell Tee which business, bundle, Hive member, or idea — by email or phone.</li>
+<li><b>Tee says yes.</b> He matches the pick to the work and agrees the amount and what it pays for.</li>
+<li><b>Then it shows here.</b> Only after Tee approves it does an entry appear in this log.</li>
+</ul>
+<p>Nothing here lists a backer or a promise on its own. No name and no number appears on this page until Tee puts it here.</p>
+</div></div>
 </section>
-
 <section id="updates">
-  <h2>Latest <span>updates</span></h2>
-  <p class="section-sub">Newest first. This is the log — watch it move.</p>
-  <!-- ADD NEW UPDATES AT THE TOP OF THIS LIST, newest first. One <li> per update: date, title, one or two short paragraphs. -->
-  <ul class="updates">
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>Now the Investor Portfolio</h3>
-        <p>This page is now the Investor Portfolio — the website for Lucas and others like him, builders and backers. Same content, new name, new address: /investor-portfolio/. The old /funding/ address still works — it redirects here. Every lane now has its own page, linked from the menu below, and the funding menu is now written up as a system, with a funding-intent log that starts empty.</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>The stadium build joins the lanes</h3>
-        <p>The Jacksonville stadium build is now a lane: capitalizing on the build — vendor doors, JSEB, second-tier work off the Jacksonville build. Small money now with potential to grow, not prime contracts or big-ticket bids. The stadium timelapse app is the proof. All active Jaguars pitches stay on hold — this is the build, not a pitch.</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>Notebook spec: for Lucas and others like him</h3>
-        <p>Straight from Tee's notebook: this site is for Lucas and others like him — builders and backers — to show them our vision. The eight things on it: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC. The funding menu now has five ways in: fund all, fund some, fund a package, fund a Hive member, fund a bubble. And the motto is on the page: "I will always have ideas — let's turn that into a product or money making thing."</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>The whole idea, on one page</h3>
-        <p>Nebula is now the umbrella at the top, the fundable pieces are a pick-and-choose menu, and the first-dibs term is on the page. Giggit is the headline lane. This page is the whole — the individual pages stay as they are and get updated on their own.</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>This page went live</h3>
-        <p>The funding proposals now live here, not in a deck. Jason Engelhardt (Silicon Beach) and Lucas Wyman (Duval Software) get this URL. The log below is where the work shows up from here on.</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>Five-year destinations published</h3>
-        <p>Seven possible destinations to July 2031, built from real businesses that walked the same paths — small MSPs, sports software, indie labels, local agencies, gig marketplaces. The slow-and-steady road lands at $318K in year 5 and clears the $3,000-a-month profit goal. The MSP-led road lands at $343K. Full projections with sources: <a href="projections-5-year.pdf">Five-Year Destinations — Projections to July 2031 (PDF)</a>.</p>
-      </div>
-    </li>
-    <li>
-      <time>Nov 28, 2026</time>
-      <div>
-        <h3>Win conditions set</h3>
-        <p>Before starting anything, know what winning is. The exact checkable state that counts as a win is now set for every project — and for the overall five-year goal. They are listed below, each one provable with a document, a deposit, or a name.</p>
-      </div>
-    </li>
-  </ul>
+<h2>Latest <span>updates</span></h2>
+<div data-level="original"><p class="section-sub">Newest first. This is the log — watch it move.</p></div><div data-level="gina" hidden=""><p class="section-sub">Newest first. This is the log — watch it move.</p></div>
+<!-- ADD NEW UPDATES AT THE TOP OF THIS LIST, newest first. One <li> per update: date, title, one or two short paragraphs. -->
+<ul class="updates">
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Now the Investor Portfolio</h3>
+<p>This page is now the Investor Portfolio — the website for Lucas and others like him, builders and backers. Same content, new name, new address: /investor-portfolio/. The old /funding/ address still works — it redirects here. Every lane now has its own page, linked from the menu below, and the funding menu is now written up as a system, with a funding-intent log that starts empty.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Now the Investor Portfolio</h3>
+<p>This page is now the Investor Portfolio — the website for Lucas and people like him, builders and backers. Same content, new name, new address: /investor-portfolio/. The old /funding/ address still works — it sends you here. Every business now has its own page, linked from the list below, and the funding list is now written up as a system, with a funding log that starts empty.</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The stadium build joins the lanes</h3>
+<p>The Jacksonville stadium build is now a lane: capitalizing on the build — vendor doors, JSEB, second-tier work off the Jacksonville build. Small money now with potential to grow, not prime contracts or big-ticket bids. The stadium timelapse app is the proof. All active Jaguars pitches stay on hold — this is the build, not a pitch.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The stadium build joins the lanes</h3>
+<p>The Jacksonville stadium build is now a business on the list: making the most of the build — getting in with the vendors, the city's small-business program, second-level work off the Jacksonville build. Small money now with room to grow, not the big prime contracts. The stadium time-lapse app is the proof. All Jaguars pitches stay on hold — this is the build, not a pitch.</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Notebook spec: for Lucas and others like him</h3>
+<p>Straight from Tee's notebook: this site is for Lucas and others like him — builders and backers — to show them our vision. The eight things on it: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC. The funding menu now has five ways in: fund all, fund some, fund a package, fund a Hive member, fund a bubble. And the motto is on the page: "I will always have ideas — let's turn that into a product or money making thing."</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Notebook spec: for Lucas and others like him</h3>
+<p>Straight from Tee's notebook: this site is for Lucas and people like him — builders and backers — to show them what we're building. The eight things on it: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC. The funding list now has five ways in: back it all, back some, back a bundle, back a Hive member, back a bubble. And the motto is on the page: "I will always have ideas — let's turn that into a product or money making thing."</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The whole idea, on one page</h3>
+<p>Nebula is now the umbrella at the top, the fundable pieces are a pick-and-choose menu, and the first-dibs term is on the page. Giggit is the headline lane. This page is the whole — the individual pages stay as they are and get updated on their own.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>The whole idea, on one page</h3>
+<p>Nebula is now the umbrella at the top, the pieces you can back are a pick-and-choose list, and the first-dibs rule is on the page. Giggit is the headline business. This page is the whole — the single pages stay as they are and get updated on their own.</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>This page went live</h3>
+<p>The funding proposals now live here, not in a deck. Jason Engelhardt (Silicon Beach) and Lucas Wyman (Duval Software) get this URL. The log below is where the work shows up from here on.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>This page went live</h3>
+<p>The funding ideas now live here, not in a slide deck. Jason Engelhardt (Silicon Beach) and Lucas Wyman (Duval Software) get this link. The log below is where the work shows up from here on.</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Five-year destinations published</h3>
+<p>Seven possible destinations to July 2031, built from real businesses that walked the same paths — small MSPs, sports software, indie labels, local agencies, gig marketplaces. The slow-and-steady road lands at $318K in year 5 and clears the $3,000-a-month profit goal. The MSP-led road lands at $343K. Full projections with sources: <a href="projections-5-year.pdf">Five-Year Destinations — Projections to July 2031 (PDF)</a>.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Five-year destinations published</h3>
+<p>Seven possible destinations to July 2031, built from real businesses that walked the same paths — small computer-help shops, sports software, small record labels, local marketing shops, gig marketplaces. The slow-and-steady road lands at $318K in year 5 and clears the $3,000-a-month profit goal. The MSP-led road lands at $343K. Full projections with sources: <a href="projections-5-year.pdf">Five-Year Destinations — Projections to July 2031 (PDF)</a>.</p>
+</div>
+</li></div>
+<div data-level="original"><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Win conditions set</h3>
+<p>Before starting anything, know what winning is. The exact checkable state that counts as a win is now set for every project — and for the overall five-year goal. They are listed below, each one provable with a document, a deposit, or a name.</p>
+</div>
+</li></div><div data-level="gina" hidden=""><li>
+<time>Nov 28, 2026</time>
+<div>
+<h3>Win conditions set</h3>
+<p>Before starting anything, know what winning looks like. The exact thing that counts as a win is now set for every project — and for the whole five-year goal. They are listed below, each one you can prove with a paper, a payment, or a name.</p>
+</div>
+</li></div>
+</ul>
 </section>
-
 <section id="destinations">
-  <h2>Five-year <span>destinations</span></h2>
-  <p class="section-sub">July 2026 → July 2031. Not one goal — a list of possible destinations, so the direction gets picked, not assumed. Starting point (Nov 2026): $0 recurring revenue in every lane. About half of new businesses do not reach year five (SBA, 49.2% five-year survival) — these are possibilities, not promises. Year-5 revenue is gross revenue, not profit.</p>
-  <div class="table-scroll">
-  <table class="dest">
-    <thead><tr><th>Destination</th><th>Year 5 base</th><th>Low</th><th>High</th><th>What has to be true</th></tr></thead>
-    <tbody>
-      <tr class="hl"><td><b>G. Slow &amp; steady</b> — the most likely path</td><td class="num">$318K</td><td class="num">—</td><td class="num">—</td><td>MSP + Promotions carry; the rest stay small. Profit about $4,000/mo — above the $3,000/mo goal. <b>Plan the household on this one. The rest is upside.</b></td></tr>
-      <tr><td><b>A. MSP-led</b> — the steady business</td><td class="num">$343K</td><td class="num">$171K</td><td class="num">$500K</td><td>24 retainer clients; Andrea runs Jax, Madison opens. Lands almost exactly on the Datto average for a 1–4 person MSP ($337K).</td></tr>
-      <tr><td><b>B. SaaS-led</b> — Diamond IQ breaks out</td><td class="num">$40K</td><td class="num">$4K</td><td class="num">$132K</td><td>300 paying teams at $11/mo; other sports open after baseball.</td></tr>
-      <tr><td><b>C. Label-led</b> — Jay breaks</td><td class="num">$10K</td><td class="num">$1K</td><td class="num">$100K</td><td>2.5M Spotify streams a year. Streaming is small money; live + merch is the bigger win and is not projected here.</td></tr>
-      <tr><td><b>D. Promotions-led</b> — the marketing shop</td><td class="num">$120K</td><td class="num">$60K</td><td class="num">$270K</td><td>10 local clients on $1,000 a month, kept by results they can see.</td></tr>
-      <tr><td><b>E. Giggit-led</b> — the marketplace scales</td><td class="num">$411K</td><td class="num">$82K</td><td class="num">$1.37M</td><td>150 gigs a day across the Caribbean. Biggest upside, least certain — needs the cold start solved.</td></tr>
-      <tr><td><b>F. All lanes together</b></td><td class="num">$923K</td><td class="num">$318K</td><td class="num">$2.37M</td><td>Every lane hits base at once — and the team grows, because one person cannot run five lanes.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="section-sub" style="margin-top:14px;">Locked prices behind the math: MSP $79 / $119 / $179 per user a month, $500/mo minimum, $100/hr project work. Diamond IQ $11 a month per team. Giggit commissions 15% / 10% / 5%. Profit goal $3,000 a month after costs. Full year-by-year ramps, comps, and sources: <a href="projections-5-year.pdf">the projections PDF</a>.</p>
+<h2>Five-year <span>destinations</span></h2>
+<div data-level="original"><p class="section-sub">July 2026 → July 2031. Not one goal — a list of possible destinations, so the direction gets picked, not assumed. Starting point (Nov 2026): $0 recurring revenue in every lane. About half of new businesses do not reach year five (SBA, 49.2% five-year survival) — these are possibilities, not promises. Year-5 revenue is gross revenue, not profit.</p></div><div data-level="gina" hidden=""><p class="section-sub">July 2026 to July 2031. Not one goal — a list of possible destinations, so we pick the direction, not just guess at it. Where we start (Nov 2026): no money coming in every month in any business. About half of new businesses don't make it to year five (the Small Business Administration says 49.2% do) — these are possibilities, not promises. Year-5 money is total money coming in, not profit.</p></div>
+<div data-level="original"><div class="table-scroll">
+<table class="dest">
+<thead><tr><th>Destination</th><th>Year 5 base</th><th>Low</th><th>High</th><th>What has to be true</th></tr></thead>
+<tbody>
+<tr class="hl"><td><b>G. Slow &amp; steady</b> — the most likely path</td><td class="num">$318K</td><td class="num">—</td><td class="num">—</td><td>MSP + Promotions carry; the rest stay small. Profit about $4,000/mo — above the $3,000/mo goal. <b>Plan the household on this one. The rest is upside.</b></td></tr>
+<tr><td><b>A. MSP-led</b> — the steady business</td><td class="num">$343K</td><td class="num">$171K</td><td class="num">$500K</td><td>24 retainer clients; Andrea runs Jax, Madison opens. Lands almost exactly on the Datto average for a 1–4 person MSP ($337K).</td></tr>
+<tr><td><b>B. SaaS-led</b> — Diamond IQ breaks out</td><td class="num">$40K</td><td class="num">$4K</td><td class="num">$132K</td><td>300 paying teams at $11/mo; other sports open after baseball.</td></tr>
+<tr><td><b>C. Label-led</b> — Jay breaks</td><td class="num">$10K</td><td class="num">$1K</td><td class="num">$100K</td><td>2.5M Spotify streams a year. Streaming is small money; live + merch is the bigger win and is not projected here.</td></tr>
+<tr><td><b>D. Promotions-led</b> — the marketing shop</td><td class="num">$120K</td><td class="num">$60K</td><td class="num">$270K</td><td>10 local clients on $1,000 a month, kept by results they can see.</td></tr>
+<tr><td><b>E. Giggit-led</b> — the marketplace scales</td><td class="num">$411K</td><td class="num">$82K</td><td class="num">$1.37M</td><td>150 gigs a day across the Caribbean. Biggest upside, least certain — needs the cold start solved.</td></tr>
+<tr><td><b>F. All lanes together</b></td><td class="num">$923K</td><td class="num">$318K</td><td class="num">$2.37M</td><td>Every lane hits base at once — and the team grows, because one person cannot run five lanes.</td></tr>
+</tbody>
+</table>
+</div></div><div data-level="gina" hidden=""><div class="menu-grid">
+<div class="piece featured">
+<p class="kicker">Most likely road</p>
+<h3>Slow and steady</h3>
+<p class="num">$318K <small>year 5</small></p>
+<p class="state">The computer-help shop and the marketing shop carry it; the rest stay small. Profit about $4,000 a month — above the $3,000-a-month goal. <b>Plan the household on this one. The rest is extra.</b></p>
+</div>
+<div class="piece">
+<p class="kicker">The steady business</p>
+<h3>MSP-led</h3>
+<p class="num">$343K <small>year 5 (low $171K, high $500K)</small></p>
+<p class="state">24 customers paying every month; Andrea runs Jacksonville, Madison opens. Lands almost exactly on the average for a 1–4 person computer-help shop ($337K, from Datto).</p>
+</div>
+<div class="piece">
+<p class="kicker">Sports software takes off</p>
+<h3>SaaS-led — Diamond IQ</h3>
+<p class="num">$40K <small>year 5 (low $4K, high $132K)</small></p>
+<p class="state">300 paying teams at $11 a month; other sports open up after baseball.</p>
+</div>
+<div class="piece">
+<p class="kicker">Jay breaks</p>
+<h3>Label-led</h3>
+<p class="num">$10K <small>year 5 (low $1K, high $100K)</small></p>
+<p class="state">2.5 million Spotify plays a year. Streaming is small money; live shows and merch are the bigger win and are not counted here.</p>
+</div>
+<div class="piece">
+<p class="kicker">The marketing shop</p>
+<h3>Promotions-led</h3>
+<p class="num">$120K <small>year 5 (low $60K, high $270K)</small></p>
+<p class="state">10 local clients at $1,000 a month, kept by results they can see.</p>
+</div>
+<div class="piece">
+<p class="kicker">The marketplace grows</p>
+<h3>Giggit-led</h3>
+<p class="num">$411K <small>year 5 (low $82K, high $1.37M)</small></p>
+<p class="state">150 jobs a day across the Caribbean. Biggest upside, least certain — the cold start has to be solved first.</p>
+</div>
+<div class="piece">
+<p class="kicker">All lanes together</p>
+<h3>Everything at once</h3>
+<p class="num">$923K <small>year 5 (low $318K, high $2.37M)</small></p>
+<p class="state">Every business hits its middle number at once — and the team grows, because one person can't run five businesses.</p>
+</div>
+</div></div>
+<div data-level="original"><p class="section-sub" style="margin-top:14px;">Locked prices behind the math: MSP $79 / $119 / $179 per user a month, $500/mo minimum, $100/hr project work. Diamond IQ $11 a month per team. Giggit commissions 15% / 10% / 5%. Profit goal $3,000 a month after costs. Full year-by-year ramps, comps, and sources: <a href="projections-5-year.pdf">the projections PDF</a>.</p></div><div data-level="gina" hidden=""><p class="section-sub" style="margin-top:14px;">Set prices behind the math: computer-help shop $79 / $119 / $179 per person a month, $500 a month at least, $100 an hour for one-off work. Diamond IQ $11 a month per team. Giggit's cut 15% / 10% / 5%. Profit goal $3,000 a month after costs. Full year-by-year plans, comparisons, and sources: <a href="projections-5-year.pdf">the projections PDF</a>.</p></div>
 </section>
-
 <section id="win-conditions">
-  <h2>Win <span>conditions</span></h2>
-  <p class="section-sub">The exact checkable state that counts as a win. Something you can show someone and they can use — nobody can say "you didn't do that" or "I can't see it."</p>
-  <div class="cards">
-    <div class="card"><p class="kicker">TAIG ITS</p><h3>First signed <span>retainer</span></h3><p>First signed client on a monthly retainer — $500/mo minimum, recurring payment. The G&amp;H Tires $400 one-time job is proof of work, not the win. Showable: signed agreement + deposit.</p></div>
-    <div class="card"><p class="kicker">TAIG Promotions</p><h3>A paying client <span>who got a customer</span></h3><p>A client who paid <i>and</i> got a customer from the work. Cards and demo sites are tools, not the win. Showable: payment + the booking.</p></div>
-    <div class="card"><p class="kicker">Diamond IQ</p><h3>A coach <span>using the read</span></h3><p>A coach or front-office person using the read to make a decision. The Shrimp report existing is real but not the win. What-ifs: 3+ of 5 holding = sustained.</p></div>
-    <div class="card"><p class="kicker">DIME</p><h3>A full season <span>at 52.4%+</span></h3><p>A full season at 52.4% or better against the spread — beats the juice. <b>Not won yet:</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540; 25-season backtest 50.9%. Tracked as a model, not a money model.</p></div>
-    <div class="card"><p class="kicker">COTT / Hive label</p><h3>Jay <span>charting</span></h3><p>Jay charting, or the first dollar of music money. Album out, ISRC confirmed — no chart spot, no royalty yet. Showable: chart listing or royalty statement.</p></div>
-  </div>
-  <div class="card" style="margin-top:14px;">
-    <p class="kicker">Overall goal — 5 years, to July 2031</p>
-    <h3>Every item provable <span>with a document, a deposit, or a name</span></h3>
-    <ul class="checklist">
-      <li>Recurring business income covering life + business — $3,000/mo profit after costs, proven by bank statements</li>
-      <li>Job question settled — secure IT leadership role, or the business paying that role's money, stable</li>
-      <li>FSCJ bachelor's done, paper in hand</li>
-      <li>Diamond IQ with real paying teams at $11/mo — strangers paying and keeping paying</li>
-      <li>The label pays — Jay charted or royalties in</li>
-      <li>Nebula runs for other people — level 5</li>
-      <li>The team runs without Tee doing every step — Andrea running Jax, Madison build standing</li>
-    </ul>
-  </div>
+<h2>Win <span>conditions</span></h2>
+<div data-level="original"><p class="section-sub">The exact checkable state that counts as a win. Something you can show someone and they can use — nobody can say "you didn't do that" or "I can't see it."</p></div><div data-level="gina" hidden=""><p class="section-sub">The exact thing that counts as a win. Something you can show someone and they can check — nobody can say "you didn't do that" or "I can't see it."</p></div>
+<div class="cards">
+<div data-level="original"><div class="card"><p class="kicker">TAIG ITS</p><h3>First signed <span>retainer</span></h3><p>First signed client on a monthly retainer — $500/mo minimum, recurring payment. The G&amp;H Tires $400 one-time job is proof of work, not the win. Showable: signed agreement + deposit.</p></div></div><div data-level="gina" hidden=""><div class="card"><p class="kicker">TAIG ITS</p><h3>First signed <span>customer who pays every month</span></h3><p>First signed client paying every month — $500 a month at least, money that comes in again and again. The G&amp;H Tires $400 one-time job is proof the work is real, not the win. Show it with: the signed paper + the deposit.</p></div></div>
+<div data-level="original"><div class="card"><p class="kicker">TAIG Promotions</p><h3>A paying client <span>who got a customer</span></h3><p>A client who paid <i>and</i> got a customer from the work. Cards and demo sites are tools, not the win. Showable: payment + the booking.</p></div></div><div data-level="gina" hidden=""><div class="card"><p class="kicker">TAIG Promotions</p><h3>A paying client <span>who got a customer</span></h3><p>A client who paid <i>and</i> got a customer from the work. Cards and demo sites are tools, not the win. Show it with: the payment + the booking.</p></div></div>
+<div data-level="original"><div class="card"><p class="kicker">Diamond IQ</p><h3>A coach <span>using the read</span></h3><p>A coach or front-office person using the read to make a decision. The Shrimp report existing is real but not the win. What-ifs: 3+ of 5 holding = sustained.</p></div></div><div data-level="gina" hidden=""><div class="card"><p class="kicker">Diamond IQ</p><h3>A coach <span>using the read</span></h3><p>A coach or front-office person uses the read to make a decision. The Shrimp report being there is real but not the win. What-ifs: 3 or more out of 5 holding means it lasted.</p></div></div>
+<div data-level="original"><div class="card"><p class="kicker">DIME</p><h3>A full season <span>at 52.4%+</span></h3><p>A full season at 52.4% or better against the spread — beats the juice. <b>Not won yet:</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540; 25-season backtest 50.9%. Tracked as a model, not a money model.</p></div></div><div data-level="gina" hidden=""><div class="card"><p class="kicker">DIME</p><h3>A full season <span>at 52.4% or better</span></h3><p>A full season picking right 52.4% of the time or better against the betting line — enough to come out ahead after the bookmaker's cut. <b>Not won yet:</b> NFL 50–55–2, down $1,050; college 34–26–1, up $540; 25-season test 50.9%. Tracked as a model, not a money model.</p></div></div>
+<div data-level="original"><div class="card"><p class="kicker">COTT / Hive label</p><h3>Jay <span>charting</span></h3><p>Jay charting, or the first dollar of music money. Album out, ISRC confirmed — no chart spot, no royalty yet. Showable: chart listing or royalty statement.</p></div></div><div data-level="gina" hidden=""><div class="card"><p class="kicker">COTT / Hive label</p><h3>Jay <span>on the charts</span></h3><p>Jay on the charts, or the first dollar of music money. Album out, the song's code confirmed — no chart spot, no music money yet. Show it with: the chart listing or the royalty paper.</p></div></div>
+</div>
+<div data-level="original"><div class="card" style="margin-top:14px;">
+<p class="kicker">Overall goal — 5 years, to July 2031</p>
+<h3>Every item provable <span>with a document, a deposit, or a name</span></h3>
+<ul class="checklist">
+<li>Recurring business income covering life + business — $3,000/mo profit after costs, proven by bank statements</li>
+<li>Job question settled — secure IT leadership role, or the business paying that role's money, stable</li>
+<li>FSCJ bachelor's done, paper in hand</li>
+<li>Diamond IQ with real paying teams at $11/mo — strangers paying and keeping paying</li>
+<li>The label pays — Jay charted or royalties in</li>
+<li>Nebula runs for other people — level 5</li>
+<li>The team runs without Tee doing every step — Andrea running Jax, Madison build standing</li>
+</ul>
+</div></div><div data-level="gina" hidden=""><div class="card" style="margin-top:14px;">
+<p class="kicker">The whole goal — 5 years, to July 2031</p>
+<h3>Every item you can prove <span>with a paper, a payment, or a name</span></h3>
+<ul class="checklist">
+<li>Money coming in every month that covers life and business — $3,000 a month profit after costs, proven by bank statements</li>
+<li>The job question settled — a solid IT leadership job, or the business paying that job's money, steady</li>
+<li>FSCJ bachelor's degree done, paper in hand</li>
+<li>Diamond IQ with real paying teams at $11 a month — strangers paying and keeping paying</li>
+<li>The label pays — Jay on the charts or music money in</li>
+<li>Nebula runs for other people — level 5</li>
+<li>The team runs without Tee doing every step — Andrea running Jacksonville, Madison build standing</li>
+</ul>
+</div></div>
 </section>
-
 <section id="proof">
-  <h2>Proof, <span>live now</span></h2>
-  <p class="section-sub">Not slides about work — the work itself, running in public. Each one links out. The honest state is next to each one, good and not-yet.</p>
-  <div class="proof-grid">
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/shrimp-report/" target="_blank" rel="noopener">The Shrimp, On Paper →</a></h3><p class="state"><b>Diamond IQ Analyst Report, 6 pages.</b> Reads the Jumbo Shrimp on paper: 2025 champs 89–61, 2026 73–74, five timestamped what-ifs filed Nov 25. The read, the pattern, the what-if — in public.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" target="_blank" rel="noopener">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Log an at-bat, track Good / Bad / Delta outcomes. The Training side of Diamond IQ. Good/Bad are PSIS's own rules, not pitcher-ability measures.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" target="_blank" rel="noopener">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet — shown as a tracking model, not a money model.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/giggit/" target="_blank" rel="noopener">Giggit →</a></h3><p class="state"><b>Live MVP.</b> Gig-work marketplace, St. Lucia first. January 2027 test phase: Tee + Musty only, pretend money, no public.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/jay-epk/" target="_blank" rel="noopener">Jay Garrett EPK →</a></h3><p class="state"><b>Album out, ISRC confirmed.</b> "Something We Can Stomp To." No chart spot, no royalty yet — that is the win condition, still open.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/hive-portal/" target="_blank" rel="noopener">The Hive →</a></h3><p class="state"><b>123 PIOs.</b> The workspace where the work is filed — every project, every bubble, in public.</p></div>
-    <div class="proof"><h3><a href="https://taigtsp.duckdns.org/way-i-use-ai/" target="_blank" rel="noopener">Nebula — the RFC →</a></h3><p class="state"><b>An operating system for building software with AI.</b> Public, CC BY, "prove this wrong" standard. Giggit is the proof it works — built with it, live.</p></div>
-  </div>
+<h2>Proof, <span>live now</span></h2>
+<div data-level="original"><p class="section-sub">Not slides about work — the work itself, running in public. Each one links out. The honest state is next to each one, good and not-yet.</p></div><div data-level="gina" hidden=""><p class="section-sub">Not slides about work — the work itself, running in public. Each one links out. The honest state is next to each one, good and not-yet.</p></div>
+<div class="proof-grid">
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/shrimp-report/" rel="noopener" target="_blank">The Shrimp, On Paper →</a></h3><p class="state"><b>Diamond IQ Analyst Report, 6 pages.</b> Reads the Jumbo Shrimp on paper: 2025 champs 89–61, 2026 73–74, five timestamped what-ifs filed Nov 25. The read, the pattern, the what-if — in public.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/shrimp-report/" rel="noopener" target="_blank">The Shrimp, On Paper →</a></h3><p class="state"><b>Diamond IQ Analyst Report, 6 pages.</b> Reads the Jumbo Shrimp on paper: 2025 champs 89–61, 2026 73–74, five what-ifs with dates, filed Nov 25. The read, the pattern, the what-if — in public.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" rel="noopener" target="_blank">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Log an at-bat, track Good / Bad / Delta outcomes. The Training side of Diamond IQ. Good/Bad are PSIS's own rules, not pitcher-ability measures.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/psis/" rel="noopener" target="_blank">PSIS — Pitch Sequence Intelligence →</a></h3><p class="state"><b>Working app.</b> Write down an at-bat, track Good / Bad / Delta results. The training side of Diamond IQ. Good/Bad are PSIS's own rules, not a measure of how good a pitcher is.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" rel="noopener" target="_blank">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, −$1,050; college 34–26–1, +$540. Does not beat the juice yet — shown as a tracking model, not a money model.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/dime/" rel="noopener" target="_blank">DIME →</a></h3><p class="state"><b>Live dashboard, graded in public.</b> NFL 50–55–2, down $1,050; college 34–26–1, up $540. Doesn't beat the bookmaker's cut yet — shown as a tracking model, not a money model.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/giggit/" rel="noopener" target="_blank">Giggit →</a></h3><p class="state"><b>Live MVP.</b> Gig-work marketplace, St. Lucia first. January 2027 test phase: Tee + Musty only, pretend money, no public.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/giggit/" rel="noopener" target="_blank">Giggit →</a></h3><p class="state"><b>Live working version.</b> Gig-work marketplace, St. Lucia first. January 2027 test: Tee and Musty only, pretend money, no public.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/jay-epk/" rel="noopener" target="_blank">Jay Garrett EPK →</a></h3><p class="state"><b>Album out, ISRC confirmed.</b> "Something We Can Stomp To." No chart spot, no royalty yet — that is the win condition, still open.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/jay-epk/" rel="noopener" target="_blank">Jay Garrett EPK →</a></h3><p class="state"><b>Album out, the song's code confirmed.</b> "Something We Can Stomp To." No chart spot, no music money yet — that is the win, still open.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/hive-portal/" rel="noopener" target="_blank">The Hive →</a></h3><p class="state"><b>123 PIOs.</b> The workspace where the work is filed — every project, every bubble, in public.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/hive-portal/" rel="noopener" target="_blank">The Hive →</a></h3><p class="state"><b>123 project ideas.</b> The workspace where the work is kept — every project, every idea, in public.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">Nebula — the RFC →</a></h3><p class="state"><b>An operating system for building software with AI.</b> Public, CC BY, "prove this wrong" standard. Giggit is the proof it works — built with it, live.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">Nebula — the RFC →</a></h3><p class="state"><b>A step-by-step way of building software with AI.</b> Public, free for anyone to use as long as they say who made it, "prove this wrong" standard. Giggit is the proof it works — built with it, live.</p></div></div>
+</div>
 </section>
-
 <section id="dogfooding">
-  <h2>Built with <span>Nebula</span></h2>
-  <p class="section-sub">Eating our own dog food — and producing quality work with it.</p>
-  <div class="card">
-    <p class="kicker">Nebula OS — the system that built this page</p>
-    <h3>One operator <span>ships this much</span></h3>
-    <p>This page, Giggit, the Shrimp report, PSIS, DIME — all of it was built the Nebula way: intent first, verified before execution, the build guided by the rules, proof at every step, branches and pull requests and staging before anything goes live. That is the pitch underneath the pitch: the OS is how one operator ships this much, this fast, with the receipts to show for it.</p>
-    <p>If the system works for one operator, it works for the next one. That is what "Nebula runs for other people" means — item six on the overall-goal list above. The system itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" target="_blank" rel="noopener">The RFC →</a></p>
-  </div>
+<h2>Built with <span>Nebula</span></h2>
+<div data-level="original"><p class="section-sub">Eating our own dog food — and producing quality work with it.</p></div><div data-level="gina" hidden=""><p class="section-sub">We use our own system to build our own stuff — and it makes good work.</p></div>
+<div data-level="original"><div class="card">
+<p class="kicker">Nebula OS — the system that built this page</p>
+<h3>One operator <span>ships this much</span></h3>
+<p>This page, Giggit, the Shrimp report, PSIS, DIME — all of it was built the Nebula way: intent first, verified before execution, the build guided by the rules, proof at every step, branches and pull requests and staging before anything goes live. That is the pitch underneath the pitch: the OS is how one operator ships this much, this fast, with the receipts to show for it.</p>
+<p>If the system works for one operator, it works for the next one. That is what "Nebula runs for other people" means — item six on the overall-goal list above. The system itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">The RFC →</a></p>
+</div></div><div data-level="gina" hidden=""><div class="card">
+<p class="kicker">Nebula OS — the system that built this page</p>
+<h3>One person <span>ships this much</span></h3>
+<p>This page, Giggit, the Shrimp report, PSIS, DIME — all of it was built the Nebula way: say what you want first, check it before you build, the build follows the rules, proof at every step, branches and pull requests and staging before anything goes live. That is the pitch under the pitch: the system is how one person ships this much, this fast, with the receipts to show for it.</p>
+<p>If the system works for one person, it works for the next one. That is what "Nebula runs for other people" means — item six on the whole-goal list above. The system itself: <a href="https://taigtsp.duckdns.org/way-i-use-ai/" rel="noopener" target="_blank">The RFC →</a></p>
+</div></div>
 </section>
-
 <section id="ask">
-  <h2>The ask: <span>20 minutes</span></h2>
-  <p class="section-sub">Made for Lucas and others like him — the builders and the backers. Not money on this call. Twenty minutes, this page open, three questions: does the trajectory hold, what's the weakest link, what proof comes next? Two doors — pick yours.</p>
-  <div class="ask">
-    <div class="door">
-      <p class="who">Jason Engelhardt — Silicon Beach</p>
-      <h3>Invest</h3>
-      <p>The money case. The label + the trajectory. The projections answer your bar — "the business must make money" — head-on: the slow-and-steady road clears the $3,000-a-month profit goal by year 5, and the MSP-led road clears it sooner, on comps from real shops doing the same work.</p>
-      <p><b>Open item, said plainly:</b> you asked to see Jay Garrett perform solo before any investment. That hasn't happened yet. When it does, it goes at the top of the log on this page.</p>
-    </div>
-    <div class="door">
-      <p class="who">Lucas Wyman — Duval Software</p>
-      <h3>Build / work with</h3>
-      <p>The operator door. This is not an investment ask. It's the work: Duval contracts, the fellowship, earning a spot on the team. What to look at is above — the ITS playbook, the live apps, the portfolio — and the trajectory this page tracks.</p>
-      <p><b>What I'm asking:</b> 20 minutes on the work, and your read on the weakest link in it.</p>
-    </div>
-  </div>
-  <blockquote class="philosophy">
+<h2>The ask: <span>20 minutes</span></h2>
+<div data-level="original"><p class="section-sub">Made for Lucas and others like him — the builders and the backers. Not money on this call. Twenty minutes, this page open, three questions: does the trajectory hold, what's the weakest link, what proof comes next? Two doors — pick yours.</p></div><div data-level="gina" hidden=""><p class="section-sub">Made for Lucas and people like him — the builders and the backers. Not money on this call. Twenty minutes, this page open, three questions: does the road ahead hold up, what's the weakest link, what proof comes next? Two doors — pick yours.</p></div>
+<div class="ask">
+<div data-level="original"><div class="door">
+<p class="who">Jason Engelhardt — Silicon Beach</p>
+<h3>Invest</h3>
+<p>The money case. The label + the trajectory. The projections answer your bar — "the business must make money" — head-on: the slow-and-steady road clears the $3,000-a-month profit goal by year 5, and the MSP-led road clears it sooner, on comps from real shops doing the same work.</p>
+<p><b>Open item, said plainly:</b> you asked to see Jay Garrett perform solo before any investment. That hasn't happened yet. When it does, it goes at the top of the log on this page.</p>
+</div></div><div data-level="gina" hidden=""><div class="door">
+<p class="who">Jason Engelhardt — Silicon Beach</p>
+<h3>Invest</h3>
+<p>The money case. The label and the road ahead. The projections answer your bar — "the business must make money" — head-on: the slow-and-steady road clears the $3,000-a-month profit goal by year 5, and the computer-help-shop road clears it sooner, based on real shops doing the same work.</p>
+<p><b>Open item, said plainly:</b> you asked to see Jay Garrett play solo before any money goes in. That hasn't happened yet. When it does, it goes at the top of the list on this page.</p>
+</div></div>
+<div data-level="original"><div class="door">
+<p class="who">Lucas Wyman — Duval Software</p>
+<h3>Build / work with</h3>
+<p>The operator door. This is not an investment ask. It's the work: Duval contracts, the fellowship, earning a spot on the team. What to look at is above — the ITS playbook, the live apps, the portfolio — and the trajectory this page tracks.</p>
+<p><b>What I'm asking:</b> 20 minutes on the work, and your read on the weakest link in it.</p>
+</div></div><div data-level="gina" hidden=""><div class="door">
+<p class="who">Lucas Wyman — Duval Software</p>
+<h3>Build / work with</h3>
+<p>The work door. This is not a money ask. It's the work: Duval contracts, the fellowship, earning a spot on the team. What to look at is above — the ITS playbook, the live apps, the portfolio — and the road ahead this page tracks.</p>
+<p><b>What I'm asking:</b> 20 minutes on the work, and your read on the weakest link in it.</p>
+</div></div>
+</div>
+<blockquote class="philosophy">
     "The juice has to be worth the squeeze. More juice, less squeeze — that's the whole deal."
     <span class="who">— Sanil "Tee" Tison, Nov 28, 2026</span>
-  </blockquote>
+</blockquote>
 </section>
-
 <footer>
-  <p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
-  <p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Locked: MSP $79 / $119 / $179 per user a month, $500/mo minimum, $100/hr project work; Diamond IQ $11 a month per team; Giggit commissions 15% / 10% / 5%. Starting point: $0 recurring revenue in every lane, November 2026.</p>
-  <p>How to follow: new entries go at the top of the log. Nothing here is a promise — it's the work, as it happens. Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals. The old /funding/ address redirects here.</p>
+<p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Locked: MSP $79 / $119 / $179 per user a month, $500/mo minimum, $100/hr project work; Diamond IQ $11 a month per team; Giggit commissions 15% / 10% / 5%. Starting point: $0 recurring revenue in every lane, November 2026.</p>
+<p>How to follow: new entries go at the top of the log. Nothing here is a promise — it's the work, as it happens. Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals. The old /funding/ address redirects here.</p>
 </footer>
 </div>
-</body>
+<script src="level-switch.js"></script></body>
 </html>

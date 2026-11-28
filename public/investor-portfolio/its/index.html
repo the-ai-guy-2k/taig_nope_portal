@@ -1,14 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="description" content="TAIG ITS — managed IT for small business. MSP prices, honest state, win condition, year-5 number." />
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="TAIG ITS — managed IT for small business. MSP prices, honest state, win condition, year-5 number." name="description"/>
 <title>TAIG ITS — the IT shop — Investor Portfolio — TAIG &amp; Associates</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
     --navy:#182941; --navy-deep:#0E1A2C; --navy-panel:#1F3350; --navy-panel2:#243A5C;
@@ -118,60 +119,64 @@
   @media (max-width:640px){
     .updates li{ grid-template-columns:1fr; gap:4px; }
   }
+
+  .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
+  .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
+  .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
+  .level-switch .level-note{ color:var(--muted); font-size:15px; }
 </style>
 </head>
 <body>
 <nav class="topnav"><div class="topnav-inner">
-  <a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
-  <a class="navlink" href="/investor-portfolio/">← Back to the Portfolio</a>
-  <a class="navlink" href="/investor-portfolio/#menu">All lanes</a>
-  <a class="navlink" href="/tag-hub/">Tag Hub →</a>
+<a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
+<a class="navlink" href="/investor-portfolio/">← Back to the Portfolio</a>
+<a class="navlink" href="/investor-portfolio/#menu">All lanes</a>
+<a class="navlink" href="/tag-hub/">Tag Hub →</a>
 </div></nav>
-
-<div class="wrap">
+<div class="wrap"><div aria-label="Reading level" class="level-switch" role="group">
+<span class="level-label">Reading level:</span>
+<button aria-pressed="true" data-set-level="original" type="button">Original</button>
+<button aria-pressed="false" data-set-level="gina" type="button">Gina</button>
+<span class="level-note">Gina: plain language, no tech talk.</span>
+</div>
 <header class="hero">
-  <p class="eyebrow">Investor Portfolio · TAIG ITS · Lane</p>
-  <h1>The IT shop — <span>MSP.</span></h1>
-  <p class="herosub">Managed IT for small business. The steady business — keep-it-running, keep-it-safe, watch-it and show-up-first.</p>
-  <div class="herometa">
-    <span class="livebadge">● LIVE — updated as the work happens</span>
-    <span class="v1badge">Last update: Nov 28, 2026</span>
-  </div>
+<p class="eyebrow">Investor Portfolio · TAIG ITS · Lane</p>
+<h1>The IT shop — <span>MSP.</span></h1>
+<div data-level="original"><p class="herosub">Managed IT for small business. The steady business — keep-it-running, keep-it-safe, watch-it and show-up-first.</p></div><div data-level="gina" hidden=""><p class="herosub">Computer help for small businesses. The steady business — keep it running, keep it safe, watch it and show up first.</p></div>
+<div class="herometa">
+<span class="livebadge">● LIVE — updated as the work happens</span>
+<span class="v1badge">Last update: Nov 28, 2026</span>
+</div>
 </header>
-
 <section>
-  <h2>What <span>it is</span></h2>
-  <div class="card"><h3>Managed IT, <span>priced flat</span></h3><p>Managed IT for small business: help desk, monitoring, patching, antivirus at Essentials; endpoint detection, backup management and Microsoft 365 admin at Standard; advanced security and priority on-site at Premium. Every priced line is work Tee already does.</p></div>
+<h2>What <span>it is</span></h2>
+<div data-level="original"><div class="card"><h3>Managed IT, <span>priced flat</span></h3><p>Managed IT for small business: help desk, monitoring, patching, antivirus at Essentials; endpoint detection, backup management and Microsoft 365 admin at Standard; advanced security and priority on-site at Premium. Every priced line is work Tee already does.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>Computer help, <span>at a set price</span></h3><p>Computer help for small business: help desk, watching the computers, updates, virus protection at the basic level; threat-spotting, backup help and Microsoft 365 help at the middle level; stronger security and first-in-line on-site visits at the top level. Every priced line is work Tee already does.</p></div></div>
 </section>
-
 <section>
-  <h2>Honest <span>state</span></h2>
-  <div class="card"><h3>Where it <span>stands</span></h3><p><b>$0 recurring revenue.</b> No signed retainer yet. Last paid work: G&amp;H Tires — the owner paid ~$400 to fix a computer/networking problem (faulty power supply replaced, new cable router). That is proof of work, not the win.</p></div>
+<h2>Honest <span>state</span></h2>
+<div data-level="original"><div class="card"><h3>Where it <span>stands</span></h3><p><b>$0 recurring revenue.</b> No signed retainer yet. Last paid work: G&amp;H Tires — the owner paid ~$400 to fix a computer/networking problem (faulty power supply replaced, new cable router). That is proof of work, not the win.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>Where it <span>stands</span></h3><p><b>No money coming in every month yet.</b> No signed customer paying every month. Last paid work: G&amp;H Tires — the owner paid about $400 to fix a computer and network problem (a broken power box replaced, a new cable router). That is proof the work is real, not the win.</p></div></div>
 </section>
-
 <section>
-  <h2>Win <span>condition</span></h2>
-  <div class="card"><h3>First signed <span>retainer</span></h3><p>First signed client on a monthly retainer — <b>$500/mo minimum, recurring payment</b>. Showable: signed agreement + deposit.</p></div>
+<h2>Win <span>condition</span></h2>
+<div data-level="original"><div class="card"><h3>First signed <span>retainer</span></h3><p>First signed client on a monthly retainer — <b>$500/mo minimum, recurring payment</b>. Showable: signed agreement + deposit.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>First signed <span>customer who pays every month</span></h3><p>First signed client paying every month — <b>$500 a month at least, money that comes in again and again</b>. Show it with: the signed paper + the deposit.</p></div></div>
 </section>
-
 <section>
-  <h2>Year-5 <span>number</span></h2>
-  <div class="card"><h3>MSP-led — <span>$343K</span></h3><p><b>$343K year 5, base case</b> (destination A, MSP-led; low $171K, high $500K). 24 retainer clients by year 5; Andrea runs Jax, Madison opens. Lands almost exactly on the Datto average for a 1–4 person MSP ($337K). Locked prices behind the math: MSP <b>$79 / $119 / $179 per user a month</b>, $500/mo minimum, $100/hr project work.</p></div>
+<h2>Year-5 <span>number</span></h2>
+<div data-level="original"><div class="card"><h3>MSP-led — <span>$343K</span></h3><p><b>$343K year 5, base case</b> (destination A, MSP-led; low $171K, high $500K). 24 retainer clients by year 5; Andrea runs Jax, Madison opens. Lands almost exactly on the Datto average for a 1–4 person MSP ($337K). Locked prices behind the math: MSP <b>$79 / $119 / $179 per user a month</b>, $500/mo minimum, $100/hr project work.</p></div></div><div data-level="gina" hidden=""><div class="card"><h3>MSP-led — <span>$343K</span></h3><p><b>$343K in year 5, middle case</b> (road A, MSP-led; low $171K, high $500K). 24 customers paying every month by year 5; Andrea runs Jacksonville, Madison opens. Lands almost exactly on the average for a 1–4 person computer-help shop ($337K, from Datto). Set prices behind the math: <b>$79 / $119 / $179 per person a month</b>, $500 a month at least, $100 an hour for one-off work.</p></div></div>
 </section>
-
 <section>
-  <h2>Proof, <span>live now</span></h2>
-  <div class="proof-grid">
-  <div class="proof"><h3><a href="../projections-5-year.pdf" target="_blank" rel="noopener">Five-Year Destinations — Projections to July 2031 (PDF) →</a></h3><p class="state"><b>The full projections.</b> Year-by-year ramps, comps, and sources for the $343K MSP-led road.</p></div>
-  <div class="proof"><h3><a href="/investor-portfolio/" target="_blank" rel="noopener">Investor Portfolio — the hub →</a></h3><p class="state"><b>All lanes, one page.</b> Destinations table, win conditions, updates log, the ask.</p></div>
-  </div>
+<h2>Proof, <span>live now</span></h2>
+<div class="proof-grid">
+<div data-level="original"><div class="proof"><h3><a href="../projections-5-year.pdf" rel="noopener" target="_blank">Five-Year Destinations — Projections to July 2031 (PDF) →</a></h3><p class="state"><b>The full projections.</b> Year-by-year ramps, comps, and sources for the $343K MSP-led road.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="../projections-5-year.pdf" rel="noopener" target="_blank">Five-Year Destinations — Projections to July 2031 (PDF) →</a></h3><p class="state"><b>The full projections.</b> Year-by-year plans, comparisons, and sources for the $343K MSP-led road.</p></div></div>
+<div data-level="original"><div class="proof"><h3><a href="/investor-portfolio/" rel="noopener" target="_blank">Investor Portfolio — the hub →</a></h3><p class="state"><b>All lanes, one page.</b> Destinations table, win conditions, updates log, the ask.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="/investor-portfolio/" rel="noopener" target="_blank">Investor Portfolio — the hub →</a></h3><p class="state"><b>All the businesses, one page.</b> Destinations list, win conditions, updates log, the ask.</p></div></div>
+</div>
 </section>
-
 <footer>
-  <p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
-  <p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
-  <p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
+<p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
+<p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
 </footer>
 </div>
-</body>
+<script src="../level-switch.js"></script></body>
 </html>
