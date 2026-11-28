@@ -25,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const {
-  assert, assertEq, req, adminHeaders, runSuite, tweakLiveData,
+  assert, assertEq, req, adminHeaders, approveGigger, runSuite, tweakLiveData,
   withTestServer, httpRequest, ROOT,
 } = require('./giggit-test-helpers');
 
@@ -41,6 +41,9 @@ async function driveToAccepted(port) {
   });
   assertEq(g.status, 201, 'register security gigger');
   S.giggerId = g.json.gigger.id;
+  /* Pro test script: a new signup starts PENDING — approve before it
+     can accept. */
+  await approveGigger(port, S.giggerId);
   const gig = await req(port, 'POST', '/api/giggit/gigs', {
     category: 'Cleaning', title: 'Security test gig',
     description: 'Security test gig: enough description to pass validation.',

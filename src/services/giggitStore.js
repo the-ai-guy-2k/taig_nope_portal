@@ -252,6 +252,18 @@ function load() {
   if (typeof state.settings.sosLabel !== 'string' || !state.settings.sosLabel.trim()) {
     state.settings.sosLabel = 'Giggit emergency contact';
   }
+  /* Account-status migration (pro test script, Nov 28): records written
+     before approvals existed have no status — they are grandfathered
+     APPROVED, so the demo pool (Tina/Tom/Tammy) and every existing
+     account keep working. */
+  let migrated = false;
+  for (const gigger of state.giggers) {
+    if (!gigger.status) { gigger.status = 'approved'; migrated = true; }
+  }
+  for (const customer of state.customers) {
+    if (!customer.status) { customer.status = 'approved'; migrated = true; }
+  }
+  if (migrated) save(state);
   /* Lazy escrow sweep: release anything whose dispute window closed. */
   if (sweepReleases(state)) save(state);
   /* Lazy ring widening: advance any open gig past its window. */
@@ -385,7 +397,11 @@ function ringForRank(index) {
    closest first (GPS km → same area → same parish → no location). */
 function rankMatches(state, gig) {
   return state.giggers
-    .filter((gigger) => gigger.skills.includes(gig.category) && gigger.parish === gig.parish)
+    /* Approval gate (pro test script): only APPROVED giggers match.
+       Pending or rejected accounts never reach a ring — otherwise the
+       approval step would be theater. Missing status means approved
+       (grandfathered records). */
+    .filter((gigger) => gigger.skills.includes(gig.category) && gigger.parish === gig.parish && (gigger.status || 'approved') === 'approved')
     .map((gigger) => {
       let distanceKm = null;
       let basis = 'no-location';
@@ -610,6 +626,14 @@ function sweepReleases(state) {
       type: 'released',
       text: 'Your gig "' + gig.title + '" is released — EC$' + Number(payout).toFixed(2) + ' paid to your wallet (simulated).',
     });
+    /* In-app notification (pro test script): the customer hears the
+       funds released too, push or no push. */
+    addNotification(state, {
+      forCustomerPhone: gig.customerPhone,
+      gigId: gig.id,
+      type: 'released',
+      text: 'Funds released for "' + gig.title + '" — EC$' + Number(payout).toFixed(2) + ' paid to ' + (gig.giggerName || 'the Gigger') + ' (simulated).',
+    });
     if (!state.gigs.some((other) => other !== gig && other.giggerId === gig.giggerId && other.status === 'released')) {
       logEvent(state, 'growth', 'gigger_first_release', gig.id, { giggerId: gig.giggerId });
     }
@@ -641,6 +665,7 @@ function publicGigger(gigger) {
     area: gigger.area,
     skills: gigger.skills,
     certifications: gigger.certifications || [],
+    status: gigger.status || 'approved',
     tier: gigger.tier,
     pro: !!gigger.pro,
     ratingAvg: gigger.ratingAvg || null,
@@ -651,6 +676,23 @@ function publicGigger(gigger) {
     hasGallery: Array.isArray(gigger.gallery) && gigger.gallery.length > 0,
     sample: !!gigger.sample,
     createdAt: gigger.createdAt,
+  };
+}
+
+/* Admin view of a Gigger (pro test script): the public face plus the
+   verification material the admin checks by eye — ID, proof of address,
+   tax number, reference, background check. Operator-only: never served
+   by the public profile endpoints. */
+function adminGigger(gigger) {
+  const base = publicGigger(gigger);
+  return {
+    ...base,
+    idType: gigger.idType || '',
+    idNumber: gigger.idNumber || '',
+    proofOfAddress: gigger.proofOfAddress || '',
+    taxReg: gigger.taxReg || '',
+    reference: gigger.reference || '',
+    backgroundCheck: gigger.backgroundCheck || '',
   };
 }
 
@@ -712,7 +754,10 @@ function publicGig(gig, opts) {
     completedAt: gig.completedAt || null,
     cancelledBy: gig.cancelledBy || null,
     cancelReason: gig.cancelReason || null,
-    dispute: gig.dispute || null,
+    /* Dispute (pro test script): the reason and the time ride on the gig,
+       but the photo itself stays server-side — hasPhoto says one exists,
+       and the raw bytes come from the dispute-photo endpoint. */
+    dispute: gig.dispute ? { by: gig.dispute.by, reason: gig.dispute.reason, at: gig.dispute.at, hasPhoto: !!gig.dispute.photo } : null,
     when: gig.when || null,
     scheduledAt: gig.scheduledAt || null,
     rejections: (gig.rejections || []).map((entry) => ({ giggerId: entry.giggerId, giggerName: entry.giggerName, at: entry.at })),
@@ -731,6 +776,22 @@ function gigPhoto(id) {
   const state = load();
   const gig = state.gigs.find((entry) => entry.id === id);
   return gig && gig.photo ? gig.photo : null;
+}
+
+/* Dispute photo (pro test script): the picture attached to an UNSAT.
+   Only a party of the gig (the customer who posted it, the Gigger on
+   it) or the admin may fetch it — anyone else gets nothing. */
+function disputePhoto(id, opts) {
+  const state = load();
+  const gig = state.gigs.find((entry) => entry.id === id);
+  if (!gig || !gig.dispute || !gig.dispute.photo) return null;
+  const customerPhone = opts && typeof opts.customerPhone === 'string' ? opts.customerPhone : '';
+  const giggerId = opts && typeof opts.giggerId === 'string' ? opts.giggerId : '';
+  const isAdmin = !!(opts && opts.isAdmin);
+  const isParty = (customerPhone !== '' && customerPhone === gig.customerPhone)
+    || (giggerId !== '' && giggerId === gig.giggerId);
+  if (!isAdmin && !isParty) throw new ValidationError('That photo is only for the people on this gig.');
+  return gig.dispute.photo;
 }
 
 function validateGigger(body) {
@@ -753,6 +814,18 @@ function validateGigger(body) {
     ? [...new Set(body.skills.map((s) => cleanText(s, 40)).filter((s) => CATEGORIES.includes(s)))].slice(0, 8)
     : [];
   if (!skills.length) throw new ValidationError('Pick at least one skill.');
+  /* Verification documents (pro test script, Nov 28): proof of address
+     and the tax registration number ride on the record from signup.
+     They are self-declared text in this pilot — nothing here verifies a
+     document; the admin checks them by eye when approving. */
+  const proofOfAddress = cleanText(body.proofOfAddress, 200);
+  const taxReg = cleanText(body.taxReg, 40);
+  /* L2 / L3 (pro test script): a reference lifts a Gigger toward Level 2;
+     a background-check reference lifts toward Level 3. The portfolio for
+     L3 is the gallery above. Tier itself stays 1 until the admin moves
+     it — these fields only record what the Gigger supplied. */
+  const reference = cleanText(body.reference, 200);
+  const backgroundCheck = cleanText(body.backgroundCheck, 200);
   /* Certifications are OPTIONAL and self-declared — the ID card above is
      what verifies a Gigger (Level 1). Certs show on the profile as-is. */
   const certifications = Array.isArray(body.certifications)
@@ -771,7 +844,7 @@ function validateGigger(body) {
     ? body.gallery.slice(0, 6).map((entry) => validatePhoto(entry)).filter(Boolean)
     : [];
   const { lat, lng } = cleanLatLng(body);
-  return { name, phone, parish, area, idType, idNumber, skills, certifications, bio, gallery, lat, lng };
+  return { name, phone, parish, area, idType, idNumber, proofOfAddress, taxReg, reference, backgroundCheck, skills, certifications, bio, gallery, lat, lng };
 }
 
 function validateGig(body, usdRate) {
@@ -826,6 +899,10 @@ function createGigger(body) {
   const gigger = {
     id: `ggr-${randomUUID().slice(0, 8)}`,
     ...fields,
+    /* Pro test script (Nov 28): a new signup starts PENDING — the admin
+       approves it before it can match or accept. Tier stays 1 until an
+       admin/manual step moves it. */
+    status: 'pending',
     tier: 1,
     pro: false,
     ratingAvg: null,
@@ -884,13 +961,18 @@ function giggerPhoto(id, index) {
    customer record keyed by phone, symmetric to the Gigger side in
    rateGig. The record carries the score; the gig carries a copy
    (gig.customerRating) so publicGig can show it without a join. */
-function customerRecord(state, phone, name) {
+function customerRecord(state, phone, name, defaultStatus) {
   const key = cleanText(phone, 40);
   let rec = state.customers.find((entry) => entry.phone === key);
   if (!rec) {
     rec = {
       phone: key,
       name: cleanText(name || '', 100),
+      /* Pro test script (Nov 28): a record created by the explicit
+         signup is PENDING until the admin approves it. A record created
+         implicitly by posting a gig is APPROVED — the post itself is the
+         signup there (the legacy demo flow). */
+      status: defaultStatus === 'pending' ? 'pending' : 'approved',
       ratingAvg: null,
       ratingCount: 0,
       gigsPosted: 0,
@@ -909,12 +991,39 @@ function publicCustomer(customer) {
   return {
     phone: customer.phone,
     name: customer.name,
+    status: customer.status || 'approved',
     ratingAvg: customer.ratingAvg,
     ratingCount: customer.ratingCount,
     gigsPosted: customer.gigsPosted || 0,
     firstSeenAt: customer.firstSeenAt,
     lastSeenAt: customer.lastSeenAt,
   };
+}
+
+/* ---- Customer signup (pro test script, Nov 28) ----
+   Lightweight, mirroring the Gigger sign-in: name + phone creates (or
+   returns) the customer record keyed by phone. A new record starts
+   PENDING — the admin approves it before it can post. NOT a full
+   accounts/auth system; auth scaffolding stays a dormant placeholder. */
+function signupCustomer(body) {
+  const state = load();
+  const name = cleanText((body && body.name) || '', 100);
+  if (name.length < 2) throw new ValidationError('Your name needs at least 2 characters.');
+  const phone = cleanText((body && body.phone) || '', 40);
+  if (phone.length < 7) throw new ValidationError('Give a phone number so your gigs can be matched to you.');
+  const existed = state.customers.some((entry) => entry.phone === phone);
+  const rec = customerRecord(state, phone, name, 'pending');
+  if (!existed) logEvent(state, 'supply', 'customer_signed_up', null, { customerPhone: phone });
+  save(state);
+  return { customer: publicCustomer(rec), isNew: !existed };
+}
+
+function customerStatus(phone) {
+  const state = load();
+  const key = cleanText(phone, 40);
+  const rec = state.customers.find((entry) => entry.phone === key);
+  if (!rec) throw new ValidationError('No customer account under that phone yet — create one first.');
+  return { customer: publicCustomer(rec) };
 }
 
 function customerRatings(customerPhone) {
@@ -940,11 +1049,84 @@ function customerProfile(customerPhone) {
   return { customer: publicCustomer(rec), ratings: customerRatings(phone) };
 }
 
+/* ---- Admin approvals (pro test script, Nov 28) ----
+   The approval gate: new signups start PENDING; the admin approves or
+   rejects from the Admin view. Seeded TEST giggers and every record
+   written before approvals existed are grandfathered APPROVED (the
+   load() migration below) — the demo pool keeps working. */
+const ACCOUNT_STATUSES = ['pending', 'approved', 'rejected'];
+
+function setGiggerStatus(id, status) {
+  const state = load();
+  const gigger = state.giggers.find((entry) => entry.id === id);
+  if (!gigger) throw new ValidationError('That Gigger was not found.');
+  if (!ACCOUNT_STATUSES.includes(status)) throw new ValidationError('Status must be pending, approved or rejected.');
+  gigger.status = status;
+  logEvent(state, 'supply', status === 'approved' ? 'gigger_approved' : status === 'rejected' ? 'gigger_rejected' : 'gigger_pending', null, { giggerId: gigger.id });
+  save(state);
+  return publicGigger(gigger);
+}
+
+function setGiggerTier(id, tier) {
+  const state = load();
+  const gigger = state.giggers.find((entry) => entry.id === id);
+  if (!gigger) throw new ValidationError('That Gigger was not found.');
+  const n = Number(tier);
+  if (![1, 2, 3].includes(n)) throw new ValidationError('Tier must be 1, 2 or 3.');
+  gigger.tier = n;
+  logEvent(state, 'supply', 'gigger_tier_changed', null, { giggerId: gigger.id, tier: n });
+  save(state);
+  return publicGigger(gigger);
+}
+
+function setCustomerStatus(phone, status) {
+  const state = load();
+  const key = cleanText(phone, 40);
+  const rec = state.customers.find((entry) => entry.phone === key);
+  if (!rec) throw new ValidationError('That customer has no account yet.');
+  if (!ACCOUNT_STATUSES.includes(status)) throw new ValidationError('Status must be pending, approved or rejected.');
+  rec.status = status;
+  logEvent(state, 'supply', status === 'approved' ? 'customer_approved' : status === 'rejected' ? 'customer_rejected' : 'customer_pending', null, { customerPhone: key });
+  save(state);
+  return publicCustomer(rec);
+}
+
+function listPendingApprovals() {
+  const state = load();
+  return {
+    giggers: state.giggers.filter((g) => (g.status || 'approved') === 'pending').map(adminGigger),
+    customers: state.customers.filter((c) => (c.status || 'approved') === 'pending').map(publicCustomer),
+  };
+}
+
+function listDisputes() {
+  const state = load();
+  return state.gigs
+    .filter((gig) => gig.status === 'disputed')
+    .map((gig) => publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true }));
+}
+
 function updateGigger(id, body) {
   const state = load();
   const gigger = state.giggers.find((entry) => entry.id === id);
   if (!gigger) throw new ValidationError('That Gigger was not found.');
   if (body.bio !== undefined) gigger.bio = cleanText(body.bio, 500);
+  /* Admin edit (pro test script): tier and status move by hand, and the
+     verification fields can be corrected. Tier 1–3 only; status one of
+     pending / approved / rejected. */
+  if (body.tier !== undefined) {
+    const n = Number(body.tier);
+    if (![1, 2, 3].includes(n)) throw new ValidationError('Tier must be 1, 2 or 3.');
+    gigger.tier = n;
+  }
+  if (body.status !== undefined) {
+    if (!ACCOUNT_STATUSES.includes(body.status)) throw new ValidationError('Status must be pending, approved or rejected.');
+    gigger.status = body.status;
+  }
+  if (body.proofOfAddress !== undefined) gigger.proofOfAddress = cleanText(body.proofOfAddress, 200);
+  if (body.taxReg !== undefined) gigger.taxReg = cleanText(body.taxReg, 40);
+  if (body.reference !== undefined) gigger.reference = cleanText(body.reference, 200);
+  if (body.backgroundCheck !== undefined) gigger.backgroundCheck = cleanText(body.backgroundCheck, 200);
   save(state);
   return publicGigger(gigger);
 }
@@ -978,6 +1160,17 @@ function removeGiggerPhoto(id, index) {
 function createGig(body) {
   const state = load();
   const fields = validateGig(body, settingsOf(state).usdRate);
+  /* Approval gate (pro test script): a customer who signed up and is
+     still pending (or was rejected) cannot post until the admin
+     approves. A phone with no record yet posts as before — the post
+     itself creates the record, approved (the legacy demo flow). */
+  const existingCustomer = state.customers.find((entry) => entry.phone === fields.customerPhone);
+  if (existingCustomer && (existingCustomer.status || 'approved') === 'pending') {
+    throw new ValidationError('Your customer account is waiting for admin approval — you can post once it is approved.');
+  }
+  if (existingCustomer && existingCustomer.status === 'rejected') {
+    throw new ValidationError('Your customer account was not approved — contact the operator.');
+  }
   /* Promo (slice 5): a code at booking discounts a set-budget gig.
      Quote gigs have no price yet, so they refuse the code plainly. */
   let promo = null;
@@ -1153,6 +1346,14 @@ function holdEscrow(state, gig, gigger) {
     type: 'accepted',
     text: gigger.name + ' accepted your gig "' + gig.title + '" — escrow held (EC$' + Number(gig.priceEC).toFixed(2) + ', simulated).',
   });
+  /* In-app notification (pro test script): the Gigger hears the escrow
+     hold in the app too, push or no push. */
+  addNotification(state, {
+    forGiggerId: gigger.id,
+    gigId: gig.id,
+    type: 'escrow_held',
+    text: 'Escrow held for "' + gig.title + '" — EC$' + Number(gig.priceEC).toFixed(2) + ' (simulated). Go do the job.',
+  });
   logEvent(state, 'money', 'escrow_held', gig.id, { giggerId: gigger.id, amountEC: gig.priceEC });
 }
 
@@ -1173,6 +1374,13 @@ function acceptGig(id, giggerId) {
   }
   const gigger = state.giggers.find((entry) => entry.id === giggerId);
   if (!gigger) throw new ValidationError('That Gigger was not found — register first.');
+  /* Approval gate (pro test script): a pending or rejected account
+     cannot accept, even if it somehow reaches this call. */
+  if ((gigger.status || 'approved') !== 'approved') {
+    throw new ValidationError(gigger.status === 'rejected'
+      ? 'That Gigger account was not approved — contact the operator.'
+      : 'That Gigger account is waiting for admin approval — it cannot accept gigs yet.');
+  }
   if (!gigger.skills.includes(gig.category)) {
     throw new ValidationError('That Gigger does not list this service — pick a matching skill first.');
   }
@@ -1202,6 +1410,13 @@ function submitQuote(id, giggerId, amount, currency) {
   if (gig.pricingMode !== 'quote') throw new ValidationError('This gig has a set budget — no quotes needed.');
   const gigger = state.giggers.find((entry) => entry.id === giggerId);
   if (!gigger) throw new ValidationError('That Gigger was not found — register first.');
+  /* Approval gate (pro test script): a pending or rejected account
+     cannot quote either. */
+  if ((gigger.status || 'approved') !== 'approved') {
+    throw new ValidationError(gigger.status === 'rejected'
+      ? 'That Gigger account was not approved — contact the operator.'
+      : 'That Gigger account is waiting for admin approval — it cannot quote on gigs yet.');
+  }
   if (!gigger.skills.includes(gig.category)) {
     throw new ValidationError('That Gigger does not list this service — pick a matching skill first.');
   }
@@ -1335,6 +1550,14 @@ function arriveGig(id, giggerId) {
   if (gig.giggerId !== giggerId) throw new ValidationError('Only the accepted Gigger can mark arrival on this gig.');
   if (gig.arrivedAt) throw new ValidationError('Arrival is already marked on this gig.');
   gig.arrivedAt = nowIso();
+  /* In-app notification (pro test script): the customer hears the
+     Gigger arrived, push or no push. */
+  addNotification(state, {
+    forCustomerPhone: gig.customerPhone,
+    gigId: gig.id,
+    type: 'arrived',
+    text: (gig.giggerName || 'Your Gigger') + ' has arrived at "' + gig.title + '".',
+  });
   logEvent(state, 'matching', 'job_arrived', gig.id, { giggerId });
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
@@ -1347,6 +1570,14 @@ function startGig(id, giggerId) {
   if (gig.giggerId !== giggerId) throw new ValidationError('Only the accepted Gigger can start this gig.');
   gig.status = 'in_progress';
   gig.startedAt = nowIso();
+  /* In-app notification (pro test script): the customer hears the gig
+     has started, push or no push. */
+  addNotification(state, {
+    forCustomerPhone: gig.customerPhone,
+    gigId: gig.id,
+    type: 'started',
+    text: (gig.giggerName || 'Your Gigger') + ' started "' + gig.title + '".',
+  });
   logEvent(state, 'matching', 'job_started', gig.id, { giggerId });
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
@@ -1386,6 +1617,16 @@ function confirmComplete(id, code) {
   gig.status = 'completed';
   gig.completedAt = nowIso();
   gig.escrow.releaseAt = new Date(Date.now() + disputeWindowMs(state)).toISOString();
+  /* In-app notification (pro test script): the Gigger hears the gig is
+     SAT — the customer confirmed it — push or no push. */
+  const windowMins = settingsOf(state).disputeWindowMinutes;
+  const windowLabel = windowMins === 60 ? '1-hour' : windowMins < 60 ? windowMins + '-minute' : (windowMins / 60) + '-hour';
+  addNotification(state, {
+    forGiggerId: gig.giggerId,
+    gigId: gig.id,
+    type: 'verified',
+    text: 'The customer confirmed "' + gig.title + '" is satisfactory — funds release after the ' + windowLabel + ' dispute window.',
+  });
   logEvent(state, 'matching', 'job_confirmed', gig.id, { giggerId: gig.giggerId });
   save(state);
   return publicGig(gig, { rate: settingsOf(state).usdRate, showContacts: true });
@@ -1409,7 +1650,7 @@ function checkGigParty(gig, by, giggerId, customerPhone) {
   return who;
 }
 
-function disputeGig(id, by, reason, giggerId, customerPhone) {
+function disputeGig(id, by, reason, giggerId, customerPhone, photo) {
   const state = load();
   const gig = findGigOrThrow(state, id);
   if (gig.status !== 'completed') {
@@ -1419,8 +1660,13 @@ function disputeGig(id, by, reason, giggerId, customerPhone) {
     throw new ValidationError('The dispute window has closed — escrow already released.');
   }
   const who = checkGigParty(gig, by, giggerId, customerPhone);
+  /* Dispute photo (pro test script): the UNSAT path allows a picture of
+     the problem, same rule as gig photos — JPEG/PNG/WebP, under 2 MB.
+     Stored on the dispute; served raw by its own endpoint, never
+     bloating the gig list JSON. */
+  const cleanPhoto = validatePhoto(photo || null);
   gig.status = 'disputed';
-  gig.dispute = { by: who, reason: cleanText(reason, 500), at: nowIso() };
+  gig.dispute = { by: who, reason: cleanText(reason, 500), photo: cleanPhoto, at: nowIso() };
   if (gig.escrow) gig.escrow.status = 'frozen';
   /* In-app notification (demo test flow): the other side hears the
      dispute in the app, push or no push. */
@@ -2075,6 +2321,14 @@ module.exports = {
   listNotifications,
   markNotificationRead,
   addTestPaymentMethod,
+  signupCustomer,
+  customerStatus,
+  setGiggerStatus,
+  setGiggerTier,
+  setCustomerStatus,
+  listPendingApprovals,
+  listDisputes,
+  disputePhoto,
   priceQuote,
   earningsFor,
   earningsAll,

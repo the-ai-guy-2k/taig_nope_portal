@@ -40,12 +40,13 @@
 <main>
   <div class="card demo-test" id="demo-test">
     <h3>Test the demo tonight <span class="badge">DEMO TEST</span></h3>
-    <p class="meta">Six steps, two phones: Gigger signs up → customer posts a gig → closest-first match → notification on refresh → do the job → fake payment. Fake money only, the whole way.</p>
+    <p class="meta">Three roles, three windows: Gigger signs up → Admin approves → Customer posts a gig → closest-first match → notifications on refresh → do the job → sat or unsat → fake payment. Fake money only, the whole way. The 1-hour dispute window is real — the script says when to wait.</p>
     <div class="row demo-test-buttons">
       <button class="btn" type="button" onclick="startDemoTest('gigger')">Test as a Gigger — sign up &amp; find work</button>
       <button class="btn leaf" type="button" onclick="startDemoTest('client')">Test as a Customer — post a gig</button>
+      <button class="btn ghost" type="button" onclick="startDemoTest('admin')">Test as Admin — approve accounts &amp; see disputes</button>
     </div>
-    <p class="hint">Start with the Gigger — sign up on the Giggers tab and you are in, no picker needed. Then switch to the customer phone and post. Test Giggers (Tina, Tom, Tammy) are already in the pool, so matching works on the first try.</p>
+    <p class="hint">Start with the Gigger — sign up on the Giggers tab and you are in, no picker needed. Then the Admin approves the new account (operator token first), then switch to the customer phone and post. Test Giggers (Tina, Tom, Tammy) are already in the pool, so matching works on the first try.</p>
   </div>
   <div class="role-switch" id="role-switch">
     <span class="role-label">I am using Giggit as:</span>
@@ -74,8 +75,9 @@
         <input type="tel" id="client-phone" maxlength="40" placeholder="+1 758 …">
       </div>
     </div>
-    <button class="btn small" type="button" onclick="saveClientIdentity()">Save — show my gigs</button>
-    <div class="hint">Your gigs are matched by phone. Posting a gig saves these details too.</div>
+    <button class="btn small" type="button" onclick="saveClientIdentity()">Create my customer account</button>
+    <div class="hint" id="client-status"></div>
+    <div class="hint">Creates your customer account — it starts pending, the admin approves it, then you can post. Your gigs are matched by phone.</div>
   </div>
 
   <div class="tabs" id="tabs"></div>
@@ -161,7 +163,7 @@
   <div id="view-giggers" class="hidden">
     <div class="card">
       <h3>Become a Gigger — Level 1</h3>
-      <p class="meta">7-minute sign-up. Level 1 needs your ID only — that covers basic tasks. Skills + a reference lift you to Level 2 later.</p>
+      <p class="meta">7-minute sign-up. Level 1 needs your ID only — that covers basic tasks. Your account starts PENDING: the admin checks your ID and documents, then approves you before you can accept gigs. Level 2 adds skills + a reference. Level 3 adds a background check + portfolio. Document checks are manual in this pilot — nothing is auto-verified.</p>
       <div id="reg-msg" class="msg"></div>
       <form id="reg-form" onsubmit="registerGigger(event)">
         <label for="reg-name">Your name</label>
@@ -195,6 +197,17 @@
             <input type="text" id="reg-idnum" maxlength="40" required>
           </div>
         </div>
+        <label for="reg-proof">Proof of address</label>
+        <input type="text" id="reg-proof" maxlength="200" placeholder="e.g. Utility bill — 12 Main St, Castries">
+        <div class="hint">What document proves where you live, and the address on it.</div>
+        <label for="reg-taxreg">Tax registration number</label>
+        <input type="text" id="reg-taxreg" maxlength="40" placeholder="e.g. Your IRD number">
+        <label for="reg-reference">Reference — Level 2</label>
+        <input type="text" id="reg-reference" maxlength="200" placeholder="Name + phone of someone who can vouch for your work">
+        <div class="hint">Optional now — a reference lifts you toward Level 2.</div>
+        <label for="reg-bgcheck">Background check — Level 3</label>
+        <input type="text" id="reg-bgcheck" maxlength="200" placeholder="Background check reference, or “consent given”">
+        <div class="hint">Optional now — a background check lifts you toward Level 3, with your portfolio photos below.</div>
         <label>Your skills (pick up to 8)</label>
         <div class="checks" id="reg-skills"></div>
         <label for="reg-certs">Certifications (optional, up to 6)</label>

@@ -368,10 +368,29 @@ router.post('/api/giggit/gigs/:id/confirm-complete', throttleWrites, (req, res) 
 router.post('/api/giggit/gigs/:id/dispute', throttleWrites, (req, res) => {
   try {
     const body = req.body || {};
-    res.json({ gig: store.disputeGig(req.params.id, String(body.by || ''), String(body.reason || ''), String(body.giggerId || ''), String(body.customerPhone || '')) });
+    res.json({ gig: store.disputeGig(req.params.id, String(body.by || ''), String(body.reason || ''), String(body.giggerId || ''), String(body.customerPhone || ''), (body.photo || null)) });
   } catch (err) {
     badRequest(res, err);
   }
+});
+
+/* Dispute photo (pro test script): raw bytes of the picture attached to
+   an UNSAT. Only a party of the gig or the admin may fetch it. */
+router.get('/api/giggit/gigs/:id/dispute-photo', (req, res) => {
+  let photo = null;
+  try {
+    photo = store.disputePhoto(req.params.id, {
+      customerPhone: String(req.query.customerPhone || ''),
+      giggerId: String(req.query.giggerId || ''),
+      isAdmin: isAdminRequest(req),
+    });
+  } catch (err) {
+    return res.status(403).json({ error: err.message });
+  }
+  if (!photo) return res.status(404).end();
+  const base64 = String(photo.dataUrl.split(',')[1] || '');
+  const buf = Buffer.from(base64, 'base64');
+  res.type(photo.type).send(buf);
 });
 
 /* Dispute resolve (engine-match): a STUB. It returns the decision
@@ -518,6 +537,87 @@ router.get('/api/giggit/heatmap', requireAdmin, (req, res) => {
 router.get('/api/giggit/customers/:phone', requireAdmin, (req, res) => {
   try {
     res.json(store.customerProfile(req.params.phone));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* ---- Customer signup + status (pro test script, Nov 28) ----
+   Lightweight: name + phone creates (or returns) the customer record.
+   A new record starts PENDING. The status read is public by phone —
+   the same phone-key model the gig lists already use. */
+router.post('/api/giggit/customers/signup', throttleWrites, (req, res) => {
+  try {
+    const body = req.body || {};
+    res.status(201).json(store.signupCustomer({ name: String(body.name || ''), phone: String(body.phone || '') }));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.get('/api/giggit/customer-status', (req, res) => {
+  try {
+    res.json(store.customerStatus(String(req.query.phone || '')));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+/* ---- Admin approvals + disputes (pro test script, Nov 28) ----
+   Operator-only: every endpoint here needs the operator token. The
+   token value is never read, printed or logged by the app — the
+   requireAdmin middleware checks the header against the env secret. */
+router.get('/api/giggit/admin/approvals', requireAdmin, (req, res) => {
+  try {
+    res.json(store.listPendingApprovals());
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.get('/api/giggit/admin/disputes', requireAdmin, (req, res) => {
+  try {
+    res.json({ gigs: store.listDisputes() });
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/admin/giggers/:id/approve', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    res.json({ gigger: store.setGiggerStatus(req.params.id, 'approved') });
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/admin/giggers/:id/reject', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    res.json({ gigger: store.setGiggerStatus(req.params.id, 'rejected') });
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/admin/giggers/:id/tier', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    res.json({ gigger: store.setGiggerTier(req.params.id, (req.body || {}).tier) });
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/admin/customers/:phone/approve', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    res.json({ customer: store.setCustomerStatus(req.params.phone, 'approved') });
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
+router.post('/api/giggit/admin/customers/:phone/reject', throttleWrites, requireAdmin, (req, res) => {
+  try {
+    res.json({ customer: store.setCustomerStatus(req.params.phone, 'rejected') });
   } catch (err) {
     badRequest(res, err);
   }

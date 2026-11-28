@@ -205,3 +205,12 @@ main { padding-bottom: 96px; }
 .pay-test-badge { background: var(--hibiscus); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--leaf); border-radius: 50%; animation: giggit-spin .8s linear infinite; vertical-align: middle; margin-right: 6px; }
 @keyframes giggit-spin { to { transform: rotate(360deg); } }
+
+/* ---- Pro test script (Nov 28): waiting banner, UNSAT dispute form,
+   dispute detail, admin approval + dispute rows. Same rounded feel. */
+.waiting-banner { background: var(--cream); border: 2px solid var(--leaf); border-radius: 14px; padding: 12px; margin-top: 10px; font-size: 15px; }
+.dispute-form { border: 2px dashed var(--hibiscus); border-radius: 14px; padding: 12px; margin-top: 10px; }
+.dispute-form textarea { width: 100%; min-height: 64px; font-family: inherit; font-size: 15px; border-radius: 10px; border: 1px solid var(--line); padding: 8px; }
+.dispute-detail { background: #fff; border: 2px solid var(--hibiscus); border-radius: 14px; padding: 12px; margin-top: 10px; }
+.approval-row, .dispute-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 8px 0; background: #fff; }
+.approval-row .btn, .dispute-row .btn { margin-top: 6px; }

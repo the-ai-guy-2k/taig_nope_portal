@@ -84,6 +84,21 @@ async function req(port, method, pathname, body, opts = {}) {
 
 const adminHeaders = { 'x-giggit-admin-token': TEST_ADMIN_TOKEN };
 
+/** Approve a Gigger after registration (pro test script): new signups
+    start PENDING, so any test that accepts or quotes must approve
+    first — exactly like the operator does in the Admin view. */
+async function approveGigger(port, id) {
+  const r = await req(port, 'POST', `/api/giggit/admin/giggers/${id}/approve`, {}, { headers: adminHeaders });
+  assert(r.status === 200, `approve Gigger ${id} — expected 200, got ${r.status}: ${r.body}`);
+  return r.json.gigger;
+}
+
+async function approveCustomer(port, phone) {
+  const r = await req(port, 'POST', `/api/giggit/admin/customers/${encodeURIComponent(phone)}/approve`, {}, { headers: adminHeaders });
+  assert(r.status === 200, `approve customer ${phone} — expected 200, got ${r.status}: ${r.body}`);
+  return r.json.customer;
+}
+
 function writeReport(name, results) {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   const passed = results.filter((r) => r.status === 'passed').length;
@@ -152,6 +167,8 @@ module.exports = {
   TEST_ADMIN_TOKEN,
   spawnEnv,
   adminHeaders,
+  approveGigger,
+  approveCustomer,
   backupLiveData,
   restoreLiveData,
   readLiveFile,

@@ -16,7 +16,7 @@
  */
 
 const {
-  assert, assertEq, req, adminHeaders, runSuite, tweakLiveData, knownGap,
+  assert, assertEq, req, adminHeaders, approveGigger, runSuite, tweakLiveData, knownGap,
 } = require('./giggit-test-helpers');
 
 const PORT = 3104;
@@ -41,6 +41,9 @@ async function registerGigger(port) {
     skills: ['Cleaning'], certifications: [], lat: 14.005, lng: -60.99,
   });
   assertEq(r.status, 201, 'register dispute gigger');
+  /* Pro test script: a new signup starts PENDING — approve before it
+     can accept. */
+  await approveGigger(port, r.json.gigger.id);
   return r.json.gigger;
 }
 

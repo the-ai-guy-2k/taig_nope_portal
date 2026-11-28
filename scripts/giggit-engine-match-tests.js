@@ -21,7 +21,7 @@
  */
 
 const {
-  assert, assertEq, req, adminHeaders, runSuite, tweakLiveData,
+  assert, assertEq, req, adminHeaders, approveGigger, runSuite, tweakLiveData,
 } = require('./giggit-test-helpers');
 
 const PORT = 3106;
@@ -145,6 +145,9 @@ const checks = [
     const r = await req(port, 'POST', '/api/giggit/giggers', giggerBody(G1));
     assertEq(r.status, 201, 'register status');
     G1.id = r.json.gigger.id;
+    /* Pro test script: a new signup starts PENDING — approve before
+       it can match or accept. */
+    await approveGigger(port, G1.id);
   }],
 
   ['Full loop to released (EC$120, 15% commission)', async (port) => {
@@ -441,6 +444,9 @@ const checks = [
     assert(js.includes('saveTestPayment'), 'the TEST card form exists in the UI');
     const reg = await req(port, 'POST', '/api/giggit/giggers', giggerBody({ name: 'Demo Signup', phone: '+17585559922', area: 'Morne Fortune', lat: 14.0055, lng: -60.989 }));
     assertEq(reg.status, 201, 'signup status');
+    /* Pro test script: the demo signup starts PENDING — the admin
+       approves it before it can appear in a match list. */
+    await approveGigger(port, reg.json.gigger.id);
     const posted = await req(port, 'POST', '/api/giggit/gigs', gigBody({ title: 'Demo gig for the new signup', lat: 14.0055, lng: -60.989 }));
     const m = await req(port, 'GET', `/api/giggit/gigs/${posted.json.gig.id}/matches`);
     assert(m.json.matches.some((entry) => entry.gigger.id === reg.json.gigger.id && entry.ring === 0), 'the just-signed-up Gigger is in ring 0');

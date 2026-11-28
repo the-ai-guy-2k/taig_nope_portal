@@ -34,7 +34,8 @@
     "giggit:dispute": "node scripts/giggit-dispute-tests.js",
     "giggit:security": "node scripts/giggit-security-tests.js",
     "giggit:engine-match": "node scripts/giggit-engine-match-tests.js",
-    "giggit:test": "node scripts/giggit-smoke-tests.js && node scripts/giggit-policy-tests.js && node scripts/giggit-dispute-tests.js && node scripts/giggit-security-tests.js && node scripts/giggit-engine-match-tests.js"
+    "giggit:pro-test-script": "node scripts/giggit-pro-test-script-tests.js",
+    "giggit:test": "node scripts/giggit-smoke-tests.js && node scripts/giggit-policy-tests.js && node scripts/giggit-dispute-tests.js && node scripts/giggit-security-tests.js && node scripts/giggit-engine-match-tests.js && node scripts/giggit-pro-test-script-tests.js"
   },
   "engines": {
     "node": ">=20.0.0"

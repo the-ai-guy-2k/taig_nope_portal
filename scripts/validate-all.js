@@ -26,6 +26,7 @@ const SUITE = [
   { label: 'Giggit dispute tests (D1–D8)', file: 'scripts/giggit-dispute-tests.js' },
   { label: 'Giggit security tests (T1–T12)', file: 'scripts/giggit-security-tests.js' },
   { label: 'Giggit engine-match tests (GoferHandy parity)', file: 'scripts/giggit-engine-match-tests.js' },
+  { label: 'Giggit pro test-script tests (three-role script)', file: 'scripts/giggit-pro-test-script-tests.js' },
   { label: 'Operator visual verification', file: 'scripts/validate-operator-visual.js' },
 ];
 
