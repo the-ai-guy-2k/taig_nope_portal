@@ -82,6 +82,81 @@
           "issuer": "Ministry of Health"
         }
       ]
+    },
+    {
+      "id": "ggr-test1",
+      "name": "Tina Test",
+      "phone": "+17584550101",
+      "parish": "Castries",
+      "area": "Morne Fortune",
+      "lat": 14.0055,
+      "lng": -60.989,
+      "skills": [
+        "Cleaning",
+        "Home Help"
+      ],
+      "tier": 1,
+      "pro": false,
+      "ratingAvg": null,
+      "ratingCount": 0,
+      "gigsCompleted": 0,
+      "idType": "National ID",
+      "idNumber": "TEST-ID-001",
+      "certifications": [],
+      "bio": "Test Gigger for the Giggit demo — not a real worker.",
+      "gallery": [],
+      "sample": false,
+      "createdAt": "2026-11-28T12:00:00.000Z"
+    },
+    {
+      "id": "ggr-test2",
+      "name": "Tom Test",
+      "phone": "+17584550102",
+      "parish": "Castries",
+      "area": "Ciceron",
+      "lat": 14.0135,
+      "lng": -60.9945,
+      "skills": [
+        "Gardening",
+        "Moving"
+      ],
+      "tier": 1,
+      "pro": false,
+      "ratingAvg": null,
+      "ratingCount": 0,
+      "gigsCompleted": 0,
+      "idType": "National ID",
+      "idNumber": "TEST-ID-002",
+      "certifications": [],
+      "bio": "Test Gigger for the Giggit demo — not a real worker.",
+      "gallery": [],
+      "sample": false,
+      "createdAt": "2026-11-28T12:00:00.000Z"
+    },
+    {
+      "id": "ggr-test3",
+      "name": "Tammy Test",
+      "phone": "+17584550103",
+      "parish": "Castries",
+      "area": "Castries Town",
+      "lat": 14.01,
+      "lng": -60.987,
+      "skills": [
+        "Painting",
+        "Cleaning"
+      ],
+      "tier": 1,
+      "pro": false,
+      "ratingAvg": null,
+      "ratingCount": 0,
+      "gigsCompleted": 0,
+      "idType": "National ID",
+      "idNumber": "TEST-ID-003",
+      "certifications": [],
+      "bio": "Test Gigger for the Giggit demo — not a real worker.",
+      "gallery": [],
+      "sample": false,
+      "createdAt": "2026-11-28T12:00:00.000Z"
     }
   ],
   "gigs": [
@@ -243,5 +318,6 @@
     "usdRate": 2.7,
     "disputeWindowMinutes": 60
   },
-  "events": []
+  "events": [],
+  "notifications": []
 }

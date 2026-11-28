@@ -194,3 +194,14 @@ main { padding-bottom: 96px; }
 .live-job .row { align-items: center; }
 .invoice { background: var(--cream); }
 .invoice p { margin: 6px 0; }
+
+/* ---- Demo test flow (Nov 28): testing link, notifications inbox,
+   fake TEST payment card. Same rounded feel, Giggit colours. */
+.demo-test { border: 2px solid var(--leaf); background: var(--cream); }
+.demo-test-buttons .btn { flex: 1; min-width: 220px; }
+.notif-box .notif button { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14px; cursor: pointer; margin-bottom: 6px; font-family: inherit; color: var(--ink); }
+.notif-box .notif.unread button { border-color: var(--leaf); background: var(--lime-soft); font-weight: 600; }
+.pay-card-form { border: 2px dashed var(--leaf); }
+.pay-test-badge { background: var(--hibiscus); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--leaf); border-radius: 50%; animation: giggit-spin .8s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes giggit-spin { to { transform: rotate(360deg); } }

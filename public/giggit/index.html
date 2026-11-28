@@ -38,6 +38,15 @@
   </div>
 </header>
 <main>
+  <div class="card demo-test" id="demo-test">
+    <h3>Test the demo tonight <span class="badge">DEMO TEST</span></h3>
+    <p class="meta">Six steps, two phones: Gigger signs up → customer posts a gig → closest-first match → notification on refresh → do the job → fake payment. Fake money only, the whole way.</p>
+    <div class="row demo-test-buttons">
+      <button class="btn" type="button" onclick="startDemoTest('gigger')">Test as a Gigger — sign up &amp; find work</button>
+      <button class="btn leaf" type="button" onclick="startDemoTest('client')">Test as a Customer — post a gig</button>
+    </div>
+    <p class="hint">Start with the Gigger — sign up on the Giggers tab and you are in, no picker needed. Then switch to the customer phone and post. Test Giggers (Tina, Tom, Tammy) are already in the pool, so matching works on the first try.</p>
+  </div>
   <div class="role-switch" id="role-switch">
     <span class="role-label">I am using Giggit as:</span>
     <button type="button" id="role-gigger" onclick="setRole('gigger')">Gigger</button>
