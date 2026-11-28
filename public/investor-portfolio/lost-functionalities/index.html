@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="What we lost when software got easy — and why bringing it back is the edge. Speed, offline, discipline, depth, ownership." name="description"/>
+<title>Lost Functionalities &#8212; Investor Portfolio &#8212; TAIG &amp; Associates</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --navy:#182941; --navy-deep:#0E1A2C; --navy-panel:#1F3350; --navy-panel2:#243A5C;
+    --gold:#CDA140; --gold-bright:#E7C46A; --ink:#F5F2E9; --muted:#A9B6C9;
+    --line:rgba(205,161,64,.28); --win:#43B581; --loss:#E5534B; --radius:14px;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:
+      radial-gradient(1100px 480px at 85% -120px, rgba(205,161,64,.14), transparent 60%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 340px, var(--navy) 100%);
+    background-color:var(--navy-deep); color:var(--ink);
+    font-family:"Barlow", system-ui, sans-serif; font-size:17px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.cond{ font-family:"Barlow Condensed","Barlow",sans-serif; text-transform:uppercase; letter-spacing:.02em; margin:0; }
+  p{ margin:0; } a{ color:var(--gold-bright); }
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 16px; }
+  .eyebrow{ color:var(--gold); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:13px; }
+  .muted{ color:var(--muted); }
+  .gold{ color:var(--gold-bright); }
+  .livebadge{ display:inline-block; border:1px solid var(--win); border-radius:999px; padding:2px 10px; font-size:13px; color:#7FD6A8; }
+  .v1badge{ display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:13px; color:var(--gold-bright); }
+  .topnav{ position:sticky; top:0; z-index:50; background:rgba(14,26,44,.92); backdrop-filter:blur(8px); border-bottom:2px solid var(--gold); }
+  .topnav-inner{ max-width:1120px; margin:0 auto; padding:0 16px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+  .brand{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:26px; letter-spacing:.03em; color:var(--ink); text-decoration:none; padding:10px 8px 10px 0; margin-right:8px; }
+  .brand b{ color:var(--gold); }
+  .topnav a.navlink{ color:var(--ink); text-decoration:none; font-weight:600; padding:10px 10px; border-radius:8px; font-size:15px; }
+  .topnav a.navlink:hover{ background:rgba(205,161,64,.14); }
+  header.hero{ padding:44px 0 8px; }
+  header.hero h1{ font-size:clamp(44px, 9vw, 84px); line-height:.95; }
+  header.hero h1 span{ color:var(--gold); }
+  .tagline{ font-family:"Barlow Condensed",sans-serif; font-size:clamp(22px, 4vw, 30px); text-transform:uppercase; color:var(--gold-bright); margin-top:10px; }
+  .herosub{ max-width:760px; margin-top:12px; font-size:18px; }
+  .herometa{ margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  section{ padding:34px 0 8px; }
+  section h2{ font-size:clamp(28px, 5vw, 40px); margin-bottom:6px; }
+  section h2 span{ color:var(--gold); }
+  .section-sub{ color:var(--muted); max-width:760px; margin-bottom:18px; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+  .card{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .card h3{ font-size:23px; margin-bottom:8px; }
+  .card h3 span{ color:var(--gold); }
+  .card p + p{ margin-top:8px; }
+  .card .kicker{ color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:12px; }
+  .card ul{ margin:8px 0 0; padding-left:20px; }
+  .card li{ margin-top:4px; }
+  blockquote.philosophy{
+    margin:22px 0 0; padding:20px 22px; border-left:4px solid var(--gold);
+    background:rgba(205,161,64,.08); border-radius:0 var(--radius) var(--radius) 0;
+    font-size:19px;
+  }
+  blockquote.philosophy .who{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); }
+  table.dest{ width:100%; min-width:720px; border-collapse:collapse; font-size:15px; }
+  table.dest th, table.dest td{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(205,161,64,.16); vertical-align:top; }
+  table.dest thead th{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--gold-bright); font-size:16px; }
+  table.dest tbody tr:last-child th, table.dest tbody tr:last-child td{ border-bottom:none; }
+  table.dest tr.hl td, table.dest tr.hl th{ background:rgba(205,161,64,.10); }
+  table.dest td.num{ font-weight:700; white-space:nowrap; }
+  .updates{ list-style:none; margin:0; padding:0; }
+  .updates li{
+    display:grid; grid-template-columns:130px 1fr; gap:14px; padding:16px 0;
+    border-bottom:1px solid rgba(205,161,64,.16);
+  }
+  .updates li:first-child{ border-top:1px solid rgba(205,161,64,.16); }
+  .updates time{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; color:var(--gold-bright); text-transform:uppercase; letter-spacing:.03em; }
+  .updates h3{ font-size:21px; margin-bottom:4px; }
+  .updates p{ color:var(--ink); }
+  .updates p + p{ margin-top:6px; }
+  .proof-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .proof{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .proof h3{ font-size:22px; margin-bottom:6px; }
+  .proof h3 a{ color:var(--ink); text-decoration:none; }
+  .proof h3 a:hover{ color:var(--gold-bright); }
+  .proof .state{ color:var(--muted); font-size:15px; }
+  .proof .state b{ color:var(--ink); }
+  .menu-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .piece{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .piece.featured{ border:2px solid var(--gold); background:rgba(205,161,64,.07); }
+  .piece h3{ font-size:22px; margin-bottom:4px; }
+  .piece h3 span{ color:var(--gold); }
+  .piece .kicker{ color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:12px; }
+  .piece .num{ font-family:"Barlow Condensed",sans-serif; font-size:26px; color:var(--gold-bright); font-weight:700; margin-top:6px; }
+  .piece .num small{ font-size:14px; color:var(--muted); font-family:"Barlow",sans-serif; font-weight:400; }
+  .piece p + p{ margin-top:8px; }
+  .firstdibs{ margin-top:16px; padding:20px 22px; border:2px solid var(--gold); border-radius:var(--radius); background:rgba(205,161,64,.10); font-size:19px; }
+  .firstdibs b{ color:var(--gold-bright); }
+  .ways{ margin-top:16px; }
+  .ways h3{ font-size:22px; margin-bottom:8px; }
+  .ways h3 span{ color:var(--gold); }
+  .ways .way{ padding:10px 0; border-bottom:1px solid rgba(205,161,64,.14); }
+  .ways .way:last-child{ border-bottom:none; }
+  .ways .way b{ color:var(--gold-bright); }
+  .ask{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+  .door{ border:2px solid var(--gold); border-radius:var(--radius); padding:20px; background:rgba(205,161,64,.07); }
+  .door h3{ font-size:26px; margin-bottom:4px; }
+  .door .who{ color:var(--gold-bright); font-weight:700; }
+  .door p + p{ margin-top:8px; }
+  .checklist{ list-style:none; margin:10px 0 0; padding:0; }
+  .checklist li{ padding:8px 0 8px 30px; position:relative; border-bottom:1px solid rgba(205,161,64,.14); }
+  .checklist li:last-child{ border-bottom:none; }
+  .checklist li::before{ content:"☐"; position:absolute; left:0; top:8px; color:var(--gold); font-size:18px; }
+  footer{ margin:44px 0 0; padding:26px 0 40px; border-top:2px solid var(--gold); color:var(--muted); font-size:15px; }
+  footer p + p{ margin-top:8px; }
+  .piece .lane-link{ display:inline-block; margin-top:12px; font-weight:700; }
+  .piece .state{ color:var(--muted); font-size:15px; }
+  .piece .state b{ color:var(--ink); }
+  .sys-table{ width:100%; border-collapse:collapse; font-size:15px; }
+  .sys-table th, .sys-table td{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(205,161,64,.16); vertical-align:top; }
+  .sys-table th{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--gold-bright); font-size:16px; white-space:nowrap; }
+  @media (max-width:640px){
+    .updates li{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
+  .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
+  .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
+  .level-switch .level-note{ color:var(--muted); font-size:15px; }
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="topnav-inner">
+<a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
+<a class="navlink" href="/investor-portfolio/">&#8592; Back to the Portfolio</a>
+<a class="navlink" href="/investor-portfolio/#menu">The trail</a>
+<a class="navlink" href="/tag-hub/">Tag Hub &#8594;</a>
+</div></nav>
+<div class="wrap"><div aria-label="Reading level" class="level-switch" role="group">
+<span class="level-label">Reading level:</span>
+<button aria-pressed="true" data-set-level="original" type="button">Original</button>
+<button aria-pressed="false" data-set-level="gina" type="button">Gina</button>
+<span class="level-note">Gina: plain language, no tech talk.</span>
+</div>
+<header class="hero">
+<p class="eyebrow">Investor Portfolio · The edge</p>
+<h1>Lost <span>functionalities.</span></h1>
+<div data-level="original"><p class="herosub">What we lost when software got easy — and why bringing it back is the edge.</p></div><div data-level="gina" hidden=""><p class="herosub">What we lost when software got easy — and why bringing it back is our edge.</p></div>
+</header>
+<section>
+<h2>Seven things <span>we gave up</span></h2>
+<div data-level="original"><p class="section-sub">Software used to be built the hard way — in C++, in Java, specified and tested like NASA built it. Then the web made it easy: scripting languages, frameworks, ship it fast. The consumer got features faster. But we gave things up to get there. Seven of them.</p></div><div data-level="gina" hidden=""><p class="section-sub">Software used to be built the hard way — written in C++ and Java, planned out and tested like NASA built it. Then the web made it easy: simpler languages, ready-made tools, ship it fast. People got new features faster. But we gave things up to get there. Seven of them.</p></div>
+<div class="menu-grid">
+<div data-level="original"><div class="piece">
+<p class="kicker">Speed</p>
+<h3>Speed</h3>
+<p>Old software ran on your machine, at machine speed. You clicked, it answered — instantly. Web apps wait on the network. Every click can be a round trip to a server. Latency became normal, and we just accepted sluggish as the price.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Speed</p>
+<h3>Speed</h3>
+<p>Old software ran on your own computer, at full speed. You clicked, it answered — right away. Web apps wait on the internet. Every click can mean a trip to a server far away. Waiting became normal, and we just accepted slow as the price.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Offline</p>
+<h3>Offline — local-first</h3>
+<p>Old apps worked with no connection at all. Your data was on your machine, yours. Web apps die when the connection dies. The games lane is that old model coming back — no server, the app runs on the phone, files, just numbers.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Offline</p>
+<h3>Offline — local-first</h3>
+<p>Old apps worked with no internet at all. Your stuff was on your own computer, yours. Web apps stop working when the internet stops. The games we're building are that old idea coming back — no server, the app runs on the phone.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Full machine access</p>
+<h3>The whole machine</h3>
+<p>Native apps could touch everything — files, printers, hardware, full memory. The browser locked all that away for security. Safer, yes — but the app got weaker.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Full machine access</p>
+<h3>The whole machine</h3>
+<p>Apps that lived on your computer could use everything — your files, your printer, the machine itself. The web browser locked all of that away to keep you safe. Safer, yes — but the app got weaker.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Discipline</p>
+<h3>Discipline — proven before it ships</h3>
+<p>NASA days, software was specified, tested, proven before it shipped. Deterministic — one version, one behavior. The web era made shipping broken normal: move fast and break things, patch it Tuesday. The consumer got features faster, but lost the guarantee that the thing just works the same way every time.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Discipline</p>
+<h3>Discipline — proven before it ships</h3>
+<p>In the NASA days, software was planned out, tested, and proven before it shipped. It did the same thing every time. The web era made shipping broken things normal: move fast, break things, fix it next Tuesday. People got new features faster, but lost the promise that the thing just works the same way every time.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Depth</p>
+<h3>Depth — built for people who live in it</h3>
+<p>Old apps had deep menus, keyboard shortcuts, power-user workflows — built for people who live in the app eight hours a day. Web apps flattened everything for the casual user. Fewer options, shallower workflows, mouse-first. Power users lost their speed.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Depth</p>
+<h3>Depth — built for people who live in it</h3>
+<p>Old apps had deep menus, keyboard shortcuts, and ways of working for people who live in the app all day. Web apps flattened everything for the casual user. Fewer choices, simpler steps, mouse first. People who really use the app lost their speed.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Ownership</p>
+<h3>Ownership — your data, yours</h3>
+<p>Your data lived on your machine. Now it lives on somebody else's server. You rent access to your own work.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Ownership</p>
+<h3>Ownership — your data, yours</h3>
+<p>Your stuff lived on your own computer. Now it lives on somebody else's computer. You pay to get at your own work.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">Longevity</p>
+<h3>Longevity — it stays the same</h3>
+<p>Old software ran for decades unchanged. Web apps change under you — the screen you learned yesterday looks different today — or shut down entirely, and your tool vanishes.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">Longevity</p>
+<h3>Longevity — it stays the same</h3>
+<p>Old software ran for years without changing. Web apps change under you — the screen you learned yesterday looks different today — or they shut down completely, and your tool is gone.</p>
+</div></div>
+<div data-level="original"><div class="piece">
+<p class="kicker">The government point</p>
+<h3>The government still runs PHP — and that's the tell</h3>
+<p>Government websites still run PHP and old back-end stacks. Mostly that is inertia: it works, it is paid for, and changing it is risky and expensive. But there is a kernel of truth in it — a plain server-rendered PHP page is fast. It loads instantly, works without JavaScript, and does not break when a framework updates. The modern upgrade — a single-page app with megabytes of JavaScript — is often slower and more fragile than the 2005 page it replaced. The old way kept simplicity and resilience.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece">
+<p class="kicker">The government point</p>
+<h3>The government still runs PHP — and that's the tell</h3>
+<p>Government websites still run on PHP and old back-end tools. Mostly that's just staying put: it works, it's paid for, and changing it is risky and expensive. But there's a real point in it — a plain old PHP page is fast. It loads right away, works without JavaScript, and doesn't break when a tool gets updated. The modern upgrade — a page that loads megabytes of JavaScript — is often slower and breaks more easily than the 2005 page it replaced. The old way kept things simple and tough.</p>
+</div></div>
+</div>
+</section>
+<section>
+<h2>The <span>edge</span></h2>
+<div class="menu-grid">
+<div data-level="original"><div class="piece featured">
+<p class="kicker">The edge</p>
+<h3>Nebula brings them back</h3>
+<p>Nebula is the discipline — intent first, verified before execution, proof at every step. That is the NASA part, brought into the AI era. Local-first where it matters, like the games. Keyboard shortcuts and power-user depth. Data the user owns. Everybody else ships fast and broken. Correct and complete is the differentiator nobody else is selling.</p>
+</div></div><div data-level="gina" hidden=""><div class="piece featured">
+<p class="kicker">The edge</p>
+<h3>Nebula brings them back</h3>
+<p>Nebula is the discipline — say what you want first, check it before you build, show proof at every step. That is the NASA part, brought into the age of AI. Apps that run on your own device where it counts, like the games. Keyboard shortcuts and deep ways of working for people who really use the app. Your stuff stays yours. Everybody else ships fast and broken. Right and complete is what sets us apart — and nobody else is selling it.</p>
+</div></div>
+</div>
+</section><section>
+<div class="proof-grid">
+<div data-level="original"><div class="proof"><h3><a href="/investor-portfolio/stadium/">Next stop: the stadium build &#8594;</a></h3><p class="state">Stop 10 on the trail — capitalizing on the Jacksonville build.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="/investor-portfolio/stadium/">Next stop: the stadium build &#8594;</a></h3><p class="state">Stop 10 on the trail — making the most of the Jacksonville build.</p></div></div>
+</div>
+</section>
+<footer>
+<p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
+<p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
+</footer></div>
+<script src="../level-switch.js"></script></body>
+</html>
