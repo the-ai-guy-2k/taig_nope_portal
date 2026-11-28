@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="The funding menu is a system, not a list. The eight properties, in plain language." name="description"/>
+<title>The funding system &#8212; Investor Portfolio &#8212; TAIG &amp; Associates</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --navy:#182941; --navy-deep:#0E1A2C; --navy-panel:#1F3350; --navy-panel2:#243A5C;
+    --gold:#CDA140; --gold-bright:#E7C46A; --ink:#F5F2E9; --muted:#A9B6C9;
+    --line:rgba(205,161,64,.28); --win:#43B581; --loss:#E5534B; --radius:14px;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:
+      radial-gradient(1100px 480px at 85% -120px, rgba(205,161,64,.14), transparent 60%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 340px, var(--navy) 100%);
+    background-color:var(--navy-deep); color:var(--ink);
+    font-family:"Barlow", system-ui, sans-serif; font-size:17px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.cond{ font-family:"Barlow Condensed","Barlow",sans-serif; text-transform:uppercase; letter-spacing:.02em; margin:0; }
+  p{ margin:0; } a{ color:var(--gold-bright); }
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 16px; }
+  .eyebrow{ color:var(--gold); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:13px; }
+  .muted{ color:var(--muted); }
+  .gold{ color:var(--gold-bright); }
+  .livebadge{ display:inline-block; border:1px solid var(--win); border-radius:999px; padding:2px 10px; font-size:13px; color:#7FD6A8; }
+  .v1badge{ display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:13px; color:var(--gold-bright); }
+  .topnav{ position:sticky; top:0; z-index:50; background:rgba(14,26,44,.92); backdrop-filter:blur(8px); border-bottom:2px solid var(--gold); }
+  .topnav-inner{ max-width:1120px; margin:0 auto; padding:0 16px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+  .brand{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:26px; letter-spacing:.03em; color:var(--ink); text-decoration:none; padding:10px 8px 10px 0; margin-right:8px; }
+  .brand b{ color:var(--gold); }
+  .topnav a.navlink{ color:var(--ink); text-decoration:none; font-weight:600; padding:10px 10px; border-radius:8px; font-size:15px; }
+  .topnav a.navlink:hover{ background:rgba(205,161,64,.14); }
+  header.hero{ padding:44px 0 8px; }
+  header.hero h1{ font-size:clamp(44px, 9vw, 84px); line-height:.95; }
+  header.hero h1 span{ color:var(--gold); }
+  .tagline{ font-family:"Barlow Condensed",sans-serif; font-size:clamp(22px, 4vw, 30px); text-transform:uppercase; color:var(--gold-bright); margin-top:10px; }
+  .herosub{ max-width:760px; margin-top:12px; font-size:18px; }
+  .herometa{ margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  section{ padding:34px 0 8px; }
+  section h2{ font-size:clamp(28px, 5vw, 40px); margin-bottom:6px; }
+  section h2 span{ color:var(--gold); }
+  .section-sub{ color:var(--muted); max-width:760px; margin-bottom:18px; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+  .card{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .card h3{ font-size:23px; margin-bottom:8px; }
+  .card h3 span{ color:var(--gold); }
+  .card p + p{ margin-top:8px; }
+  .card .kicker{ color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:12px; }
+  .card ul{ margin:8px 0 0; padding-left:20px; }
+  .card li{ margin-top:4px; }
+  blockquote.philosophy{
+    margin:22px 0 0; padding:20px 22px; border-left:4px solid var(--gold);
+    background:rgba(205,161,64,.08); border-radius:0 var(--radius) var(--radius) 0;
+    font-size:19px;
+  }
+  blockquote.philosophy .who{ display:block; margin-top:8px; font-size:14px; color:var(--muted); }
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); }
+  table.dest{ width:100%; min-width:720px; border-collapse:collapse; font-size:15px; }
+  table.dest th, table.dest td{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(205,161,64,.16); vertical-align:top; }
+  table.dest thead th{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--gold-bright); font-size:16px; }
+  table.dest tbody tr:last-child th, table.dest tbody tr:last-child td{ border-bottom:none; }
+  table.dest tr.hl td, table.dest tr.hl th{ background:rgba(205,161,64,.10); }
+  table.dest td.num{ font-weight:700; white-space:nowrap; }
+  .updates{ list-style:none; margin:0; padding:0; }
+  .updates li{
+    display:grid; grid-template-columns:130px 1fr; gap:14px; padding:16px 0;
+    border-bottom:1px solid rgba(205,161,64,.16);
+  }
+  .updates li:first-child{ border-top:1px solid rgba(205,161,64,.16); }
+  .updates time{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; color:var(--gold-bright); text-transform:uppercase; letter-spacing:.03em; }
+  .updates h3{ font-size:21px; margin-bottom:4px; }
+  .updates p{ color:var(--ink); }
+  .updates p + p{ margin-top:6px; }
+  .proof-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .proof{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .proof h3{ font-size:22px; margin-bottom:6px; }
+  .proof h3 a{ color:var(--ink); text-decoration:none; }
+  .proof h3 a:hover{ color:var(--gold-bright); }
+  .proof .state{ color:var(--muted); font-size:15px; }
+  .proof .state b{ color:var(--ink); }
+  .menu-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .piece{ background:linear-gradient(180deg, var(--navy-panel), var(--navy-panel2)); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+  .piece.featured{ border:2px solid var(--gold); background:rgba(205,161,64,.07); }
+  .piece h3{ font-size:22px; margin-bottom:4px; }
+  .piece h3 span{ color:var(--gold); }
+  .piece .kicker{ color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:12px; }
+  .piece .num{ font-family:"Barlow Condensed",sans-serif; font-size:26px; color:var(--gold-bright); font-weight:700; margin-top:6px; }
+  .piece .num small{ font-size:14px; color:var(--muted); font-family:"Barlow",sans-serif; font-weight:400; }
+  .piece p + p{ margin-top:8px; }
+  .firstdibs{ margin-top:16px; padding:20px 22px; border:2px solid var(--gold); border-radius:var(--radius); background:rgba(205,161,64,.10); font-size:19px; }
+  .firstdibs b{ color:var(--gold-bright); }
+  .ways{ margin-top:16px; }
+  .ways h3{ font-size:22px; margin-bottom:8px; }
+  .ways h3 span{ color:var(--gold); }
+  .ways .way{ padding:10px 0; border-bottom:1px solid rgba(205,161,64,.14); }
+  .ways .way:last-child{ border-bottom:none; }
+  .ways .way b{ color:var(--gold-bright); }
+  .ask{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+  .door{ border:2px solid var(--gold); border-radius:var(--radius); padding:20px; background:rgba(205,161,64,.07); }
+  .door h3{ font-size:26px; margin-bottom:4px; }
+  .door .who{ color:var(--gold-bright); font-weight:700; }
+  .door p + p{ margin-top:8px; }
+  .checklist{ list-style:none; margin:10px 0 0; padding:0; }
+  .checklist li{ padding:8px 0 8px 30px; position:relative; border-bottom:1px solid rgba(205,161,64,.14); }
+  .checklist li:last-child{ border-bottom:none; }
+  .checklist li::before{ content:"☐"; position:absolute; left:0; top:8px; color:var(--gold); font-size:18px; }
+  footer{ margin:44px 0 0; padding:26px 0 40px; border-top:2px solid var(--gold); color:var(--muted); font-size:15px; }
+  footer p + p{ margin-top:8px; }
+  .piece .lane-link{ display:inline-block; margin-top:12px; font-weight:700; }
+  .piece .state{ color:var(--muted); font-size:15px; }
+  .piece .state b{ color:var(--ink); }
+  .sys-table{ width:100%; border-collapse:collapse; font-size:15px; }
+  .sys-table th, .sys-table td{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(205,161,64,.16); vertical-align:top; }
+  .sys-table th{ font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--gold-bright); font-size:16px; white-space:nowrap; }
+  @media (max-width:640px){
+    .updates li{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  .level-switch{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(205,161,64,.07); }
+  .level-switch .level-label{ font-weight:700; color:var(--gold-bright); }
+  .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
+  .level-switch .level-note{ color:var(--muted); font-size:15px; }
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="topnav-inner">
+<a class="brand" href="/investor-portfolio/">TAIG <b>INVESTOR PORTFOLIO</b></a>
+<a class="navlink" href="/investor-portfolio/">&#8592; Back to the Portfolio</a>
+<a class="navlink" href="/investor-portfolio/#menu">The trail</a>
+<a class="navlink" href="/tag-hub/">Tag Hub &#8594;</a>
+</div></nav>
+<div class="wrap"><div aria-label="Reading level" class="level-switch" role="group">
+<span class="level-label">Reading level:</span>
+<button aria-pressed="true" data-set-level="original" type="button">Original</button>
+<button aria-pressed="false" data-set-level="gina" type="button">Gina</button>
+<span class="level-note">Gina: plain language, no tech talk.</span>
+</div>
+<header class="hero">
+<p class="eyebrow">Investor Portfolio · The funding menu, as a system</p>
+<h1>The funding <span>system.</span></h1>
+<div data-level="original"><p class="herosub">The funding menu is a system, not a list. Name the system, then run the same eight questions Tee runs on every build. In plain language:</p></div><div data-level="gina" hidden=""><p class="herosub">The funding list is a system, not just a list. Name the system, then run the same eight questions Tee runs on every build. In plain words:</p></div>
+</header>
+<section>
+<div data-level="original"><div class="table-scroll">
+<table class="sys-table">
+<thead><tr><th>Property</th><th>What it is here</th></tr></thead>
+<tbody>
+<tr><td><b>Inputs</b></td><td>A backer's pick — which lane, package, Hive member, or bubble — plus the amount and a way to reach them. The pick comes in by email or phone to Tee: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</td></tr>
+<tr><td><b>Engine</b></td><td>Tee matches the pick to the lane, package, member, or bubble, and prices the work. Nothing moves without Tee's word — no pick funds itself.</td></tr>
+<tr><td><b>Outputs</b></td><td>Funded work, proof in the updates log, and first-dibs standing for the backer on the other ideas.</td></tr>
+<tr><td><b>Feedback</b></td><td>The updates log at the top of this page shows what the money did, newest first, with the proof linked next to it. If the work stalls, the log shows that too.</td></tr>
+<tr><td><b>Controls</b></td><td>Tee approves every entry before it shows. Nothing auto-lists a funder or a commitment. The first-dibs term is the standing rule: fund one idea, get first dibs on any of the others.</td></tr>
+<tr><td><b>Memory</b></td><td>The funding-intent log below. Every pick that Tee approves is recorded here, so the history of who backed what is on the page, not in somebody's inbox.</td></tr>
+<tr><td><b>Boundary</b></td><td>What it funds: the lanes on this page, and only them. What it doesn't fund: no guaranteed returns — no return figure is promised anywhere on this page — and no Jaguars pitch; all active Jaguars pitches are on hold.</td></tr>
+<tr><td><b>Environment</b></td><td>This portfolio, the Hive it lives in, and the markets the lanes live in — Jacksonville small business, the Caribbean gig market, baseball, music, and the stadium build going up around all of it.</td></tr>
+</tbody>
+</table>
+</div></div>
+<div data-level="gina" hidden=""><div class="card">
+<p><b>What goes in.</b> Your pick — which business, bundle, team member, or idea — plus the amount and a way to reach you. Your pick comes in by email or phone to Tee: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p><b>What happens.</b> Tee matches your pick to the business, bundle, member, or idea, and sets the price for the work. Nothing moves without Tee's word — no pick funds itself.</p>
+<p><b>What comes out.</b> Work that got paid for, proof in the updates list, and first pick for you on the other ideas.</p>
+<p><b>How we know it's working.</b> The updates list at the top of this page shows what the money did, newest first, with the proof linked next to it. If the work stalls, the list shows that too.</p>
+<p><b>The rules.</b> Tee approves every entry before it shows. Nothing lists a backer or a promise on its own. The first-dibs rule stands: back one idea, get first pick on any of the others.</p>
+<p><b>The record.</b> The funding log below. Every pick Tee approves is written down here, so the history of who backed what is on the page, not in somebody's inbox.</p>
+<p><b>The limits.</b> What it pays for: the businesses on this page, and only them. What it doesn't pay for: no promised returns — no return number is promised anywhere on this page — and no Jaguars pitch; all Jaguars pitches are on hold.</p>
+<p><b>The world around it.</b> This portfolio, the Hive it lives in, and the markets the businesses live in — Jacksonville small business, the Caribbean gig market, baseball, music, and the stadium build going up around all of it.</p>
+</div></div>
+
+<div data-level="original"><div class="ways">
+<h3>The five ways, <span>spelled out</span></h3>
+<div class="way"><b>Fund all</b> — <b>What it funds:</b> the whole thing, the Hive, $923K combined year 5. <b>What the funder gets:</b> a stake in every lane at once, and the updates log as the record of all of it. <b>First dibs:</b> already holds first dibs on everything, because everything is funded. <b>How it's recorded:</b> one entry in the funding-intent log, approved by Tee, listing the whole.</div>
+<div class="way"><b>Fund some</b> — <b>What it funds:</b> two or three lanes off the menu, picked by the backer. <b>What the funder gets:</b> those lanes' work and proof, and first dibs on the lanes not picked. <b>First dibs:</b> applies to every other idea, including the ones not funded this round. <b>How it's recorded:</b> one log entry per lane picked, approved by Tee.</div>
+<div class="way"><b>Fund a package</b> — <b>What it funds:</b> a bundle of lanes put together as one — e.g. the software pair (Diamond IQ + Giggit) or the steady pair (ITS + Promotions). <b>What the funder gets:</b> the bundle as one piece, priced as one piece. <b>First dibs:</b> applies to every idea outside the bundle. <b>How it's recorded:</b> one log entry naming the bundle and its lanes, approved by Tee.</div>
+<div class="way"><b>Fund a Hive member</b> — <b>What it funds:</b> one person on the team and their work — the Hive is the matchmaker, an investor funds a piece attached to a Hive member. <b>What the funder gets:</b> that member's work, and first dibs on the rest of the Hive. <b>First dibs:</b> applies to the other members' ideas too. <b>How it's recorded:</b> one log entry naming the member and the piece, approved by Tee.</div>
+<div class="way"><b>Fund a bubble</b> — <b>What it funds:</b> the smallest fundable unit: one tree bubble, one PIO idea. One idea, one price, one result. <b>What the funder gets:</b> that one idea built, and first dibs on every other idea on the tree. <b>First dibs:</b> this is where it starts — fund one bubble, get first dibs on the rest. <b>How it's recorded:</b> one log entry naming the bubble / PIO, approved by Tee.</div>
+</div></div><div data-level="gina" hidden=""><div class="ways">
+<h3>The five ways, <span>spelled out</span></h3>
+<div class="way"><b>Back it all</b> — <b>What it pays for:</b> the whole thing, the Hive, $923K added up in year 5. <b>What you get:</b> a stake in every business at once, and the updates list as the record of all of it. <b>First dibs:</b> you already have first pick on everything, because everything is backed. <b>How it's written down:</b> one entry in the funding log, approved by Tee, listing the whole.</div>
+<div class="way"><b>Back some</b> — <b>What it pays for:</b> two or three businesses off the list, picked by you. <b>What you get:</b> those businesses' work and proof, and first pick on the ones you didn't pick. <b>First dibs:</b> it covers every other idea, including the ones not backed this round. <b>How it's written down:</b> one log entry per business picked, approved by Tee.</div>
+<div class="way"><b>Back a bundle</b> — <b>What it pays for:</b> a set of businesses put together as one — for example the software pair (Diamond IQ + Giggit) or the steady pair (ITS + Promotions). <b>What you get:</b> the bundle as one piece, priced as one piece. <b>First dibs:</b> it covers every idea outside the bundle. <b>How it's written down:</b> one log entry naming the bundle and its businesses, approved by Tee.</div>
+<div class="way"><b>Back a Hive member</b> — <b>What it pays for:</b> one person on the team and their work — the Hive brings people together, a backer puts money into a piece tied to a Hive member. <b>What you get:</b> that member's work, and first pick on the rest of the Hive. <b>First dibs:</b> it covers the other members' ideas too. <b>How it's written down:</b> one log entry naming the member and the piece, approved by Tee.</div>
+<div class="way"><b>Back a bubble</b> — <b>What it pays for:</b> the smallest piece you can back: one idea on the tree. One idea, one price, one result. <b>What you get:</b> that one idea built, and first pick on every other idea on the tree. <b>First dibs:</b> this is where it starts — back one bubble, get first pick on the rest. <b>How it's written down:</b> one log entry naming the idea, approved by Tee.</div>
+</div></div>
+
+</section><section>
+<div class="proof-grid">
+<div data-level="original"><div class="proof"><h3><a href="/investor-portfolio/#funding">Back to the funding menu &#8594;</a></h3><p class="state">Five ways in — pick one, or fund the whole.</p></div></div><div data-level="gina" hidden=""><div class="proof"><h3><a href="/investor-portfolio/#funding">Back to the funding list &#8594;</a></h3><p class="state">Five ways in — pick one, or back the whole thing.</p></div></div>
+</div>
+</section>
+<footer>
+<p><b>TAIG &amp; Associates</b> — created by Sanil Dale Tison, Jacksonville, FL. Contact: <a href="mailto:taig2k@outlook.com">taig2k@outlook.com</a> · (904) 916-1460.</p>
+<p>Every number on this page is a sourced figure, one of Tee's locked prices, or labeled an assumption. Starting point: $0 recurring revenue in every lane, November 2026. Nothing here is a promise — it's the work, as it happens.</p>
+<p><a href="/investor-portfolio/">← Back to the Investor Portfolio</a> · Also filed in the <a href="/tag-hub/">Tag Hub</a> under Business overview → Funding Proposals.</p>
+</footer></div>
+<script src="../level-switch.js"></script></body>
+</html>
