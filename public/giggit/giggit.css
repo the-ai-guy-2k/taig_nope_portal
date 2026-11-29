@@ -45,7 +45,8 @@ main { max-width: 880px; margin: 0 auto; padding: 16px 14px 48px; }
 .badge.tier { background: var(--leaf); color: #fff; }
 .tag { display: inline-block; background: #E6F4EA; border: 1px solid var(--leaf); color: var(--leaf-dark); border-radius: 999px; padding: 2px 9px; font-size: 12px; margin: 2px 3px 2px 0; }
 label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
-input[type=text], input[type=tel], input[type=number], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; background: #fff; }
+input[type=text], input[type=tel], input[type=number], input[type=email], input[type=password], input[type=date], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--leaf); outline-offset: 1px; border-color: var(--leaf); }
 textarea { min-height: 100px; resize: vertical; }
 .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -214,3 +215,27 @@ main { padding-bottom: 96px; }
 .dispute-detail { background: #fff; border: 2px solid var(--hibiscus); border-radius: 14px; padding: 12px; margin-top: 10px; }
 .approval-row, .dispute-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 8px 0; background: #fff; }
 .approval-row .btn, .dispute-row .btn { margin-top: 6px; }
+
+/* ---- Fix Round 1: normal signup — Uber-grade bar (Nov 28) ----
+   The signup is the showcase: clean, modern, mobile-first. Fields
+   validate inline, errors sit next to the field that failed, the
+   primary button is full-width on mobile. */
+.field { margin-bottom: 2px; }
+.field label { margin-top: 10px; }
+.field-error { color: var(--bad); font-size: 13px; margin-top: 4px; }
+.field-error:empty { display: none; }
+input.invalid { border-color: var(--bad); }
+input.valid { border-color: var(--ok); }
+.opt { color: var(--muted); font-weight: 400; font-size: 12px; }
+.step-pills { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.step-pill { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.step-pill .step-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: 12px; }
+.step-pill.active { border-color: var(--leaf); color: var(--leaf-dark); }
+.step-pill.active .step-num { background: var(--leaf); color: #fff; }
+.step-pill.done { border-color: var(--leaf); color: var(--leaf-dark); }
+.step-pill.done .step-num { background: var(--leaf); color: #fff; }
+.form-section { font-size: 15px; font-weight: 700; color: var(--leaf-dark); margin: 18px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); }
+.test-note { background: var(--lime-soft); border: 1px solid var(--lime); border-radius: 10px; padding: 10px 12px; margin: 12px 0 4px; font-size: 14px; }
+.success-check { width: 52px; height: 52px; border-radius: 50%; background: var(--leaf); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; margin: 6px 0 10px; }
+.btn.block { width: 100%; }
+.signup-card h3 { font-size: 22px; }
