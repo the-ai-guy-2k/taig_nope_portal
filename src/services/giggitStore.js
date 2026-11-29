@@ -118,6 +118,21 @@ const DISTANCE_CAP_EC = 45;
 const COMMISSION_STANDARD = 0.15;
 const COMMISSION_VOLUME = 0.10;
 const COMMISSION_PRO = 0.05;
+
+/* ---- Test accounts (Fix Round 1, Nov 28) ----
+   Tee's call: NO passwords for the test, or one shared password for
+   everybody — the pick is ONE shared test password, 1234, for every
+   test account (Gigger and client alike). The normal signup page keeps
+   the password field so the page looks and flows like a real signup,
+   and the test script tells the tester to type 1234 in both boxes.
+   No strength rules, no lockouts: 1234 works for every test account.
+   The password is stored on the test record only, in a field named so
+   nobody mistakes it for a real credential. Real password integrity —
+   strength rules, hashing, reset flow, sessions — is a PRODUCTION
+   item on the Fix Plan, explicitly not now. The page must never claim
+   the password is secure. If Tee flips to no-password, that is a
+   one-line change: stop asking for it here. */
+const TEST_SHARED_PASSWORD = '1234';
 const VOLUME_THRESHOLD = 20;
 
 /* Gig lifecycle: open → accepted → in_progress → completion_requested →
@@ -214,6 +229,7 @@ function emptyState() {
     messages: [],
     promos: [],
     customers: [],
+    accounts: [],
     settings: {
       usdRate: DEFAULT_USD_RATE,
       disputeWindowMinutes: DEFAULT_DISPUTE_WINDOW_MINUTES,
@@ -238,7 +254,7 @@ function load() {
   if (!state) {
     state = loadSeed();
   }
-  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos', 'customers', 'notifications']) {
+  for (const key of ['giggers', 'gigs', 'ratings', 'ledger', 'pushSubscriptions', 'messages', 'promos', 'customers', 'notifications', 'accounts']) {
     if (!Array.isArray(state[key])) state[key] = [];
   }
   if (!Array.isArray(state.events)) state.events = [];
@@ -687,6 +703,7 @@ function adminGigger(gigger) {
   const base = publicGigger(gigger);
   return {
     ...base,
+    email: gigger.email || '',
     idType: gigger.idType || '',
     idNumber: gigger.idNumber || '',
     proofOfAddress: gigger.proofOfAddress || '',
@@ -799,6 +816,14 @@ function validateGigger(body) {
   if (name.length < 2) throw new ValidationError('Name needs at least 2 characters.');
   const phone = cleanText(body.phone, 40);
   if (phone.length < 7) throw new ValidationError('Give a phone number so customers can reach you.');
+  return { name, phone, ...validateGiggerProfile(body) };
+}
+
+/* Step 2 of the normal signup ("complete your Gigger profile", Fix
+   Round 1): the verification fields only — the name and phone already
+   ride on the account. validateGigger above is the legacy one-shot
+   path (kept for the old tests and the seed) and calls this. */
+function validateGiggerProfile(body) {
   const parish = cleanText(body.parish, 40);
   if (!PILOT_PARISHES.includes(parish)) {
     throw new ValidationError('The pilot is Castries only for now — pick Castries as your parish.');
@@ -844,7 +869,7 @@ function validateGigger(body) {
     ? body.gallery.slice(0, 6).map((entry) => validatePhoto(entry)).filter(Boolean)
     : [];
   const { lat, lng } = cleanLatLng(body);
-  return { name, phone, parish, area, idType, idNumber, proofOfAddress, taxReg, reference, backgroundCheck, skills, certifications, bio, gallery, lat, lng };
+  return { parish, area, idType, idNumber, proofOfAddress, taxReg, reference, backgroundCheck, skills, certifications, bio, gallery, lat, lng };
 }
 
 function validateGig(body, usdRate) {
@@ -894,6 +919,12 @@ function validateGig(body, usdRate) {
 }
 
 function createGigger(body) {
+  /* Fix Round 1: the normal signup comes first — when the body carries
+     an accountPhone, the name and phone come from the account and this
+     is step 2 ("complete your Gigger profile"). */
+  if (body && typeof body.accountPhone === 'string' && body.accountPhone.trim() !== '') {
+    return createGiggerFromAccount(body.accountPhone, body);
+  }
   const fields = validateGigger(body);
   const state = load();
   const gigger = {
@@ -918,6 +949,41 @@ function createGigger(body) {
 
 function listGiggers() {
   return load().giggers.map(publicGigger);
+}
+
+/* Step 2 of the normal signup (Fix Round 1): the account already
+   exists — the Gigger profile is the verification fields on top of it.
+   The name and phone come from the account, never re-typed. A phone
+   with a profile already gets a plain refusal instead of a second
+   record. Starts PENDING, tier 1, like every new signup. */
+function createGiggerFromAccount(accountPhone, body) {
+  const state = load();
+  const account = state.accounts.find((entry) => entry.phone === cleanText(accountPhone, 40));
+  if (!account) throw new ValidationError('No account under that phone yet — create your account first.');
+  if (state.giggers.some((entry) => entry.phone === account.phone)) {
+    throw new ValidationError('That account already has a Gigger profile — you are signed up.');
+  }
+  const profile = validateGiggerProfile(body);
+  const gigger = {
+    id: `ggr-${randomUUID().slice(0, 8)}`,
+    name: account.firstName + ' ' + account.lastName,
+    phone: account.phone,
+    email: account.email || '',
+    dob: account.dob || '',
+    address: account.address || '',
+    ...profile,
+    status: 'pending',
+    tier: 1,
+    pro: false,
+    ratingAvg: null,
+    ratingCount: 0,
+    gigsCompleted: 0,
+    createdAt: nowIso(),
+  };
+  state.giggers.unshift(gigger);
+  logEvent(state, 'supply', 'gigger_registered', null, { giggerId: gigger.id, parish: gigger.parish, skills: gigger.skills, certifications: gigger.certifications.length });
+  save(state);
+  return publicGigger(gigger);
 }
 
 /* ---- Provider profiles (gap-close slice 3) ---- */
@@ -1007,12 +1073,32 @@ function publicCustomer(customer) {
    accounts/auth system; auth scaffolding stays a dormant placeholder. */
 function signupCustomer(body) {
   const state = load();
-  const name = cleanText((body && body.name) || '', 100);
-  if (name.length < 2) throw new ValidationError('Your name needs at least 2 characters.');
-  const phone = cleanText((body && body.phone) || '', 40);
-  if (phone.length < 7) throw new ValidationError('Give a phone number so your gigs can be matched to you.');
+  /* Fix Round 1: the normal signup comes first — when the body carries
+     an accountPhone, the name comes from the account. Otherwise the
+     legacy name + phone path (kept for the old demo flow). */
+  let name;
+  let phone;
+  let account = null;
+  if (body && typeof body.accountPhone === 'string' && body.accountPhone.trim() !== '') {
+    account = getAccountByPhone(body.accountPhone);
+    if (!account) throw new ValidationError('No account under that phone yet — create your account first.');
+    name = account.firstName + ' ' + account.lastName;
+    phone = account.phone;
+  } else {
+    name = cleanText((body && body.name) || '', 100);
+    if (name.length < 2) throw new ValidationError('Your name needs at least 2 characters.');
+    phone = cleanText((body && body.phone) || '', 40);
+    if (phone.length < 7) throw new ValidationError('Give a phone number so your gigs can be matched to you.');
+  }
   const existed = state.customers.some((entry) => entry.phone === phone);
   const rec = customerRecord(state, phone, name, 'pending');
+  if (account) {
+    rec.firstName = account.firstName;
+    rec.lastName = account.lastName;
+    rec.email = account.email;
+    rec.dob = account.dob || '';
+    rec.address = account.address || '';
+  }
   if (!existed) logEvent(state, 'supply', 'customer_signed_up', null, { customerPhone: phone });
   save(state);
   return { customer: publicCustomer(rec), isNew: !existed };
@@ -1047,6 +1133,95 @@ function customerProfile(customerPhone) {
   const rec = state.customers.find((entry) => entry.phone === phone);
   if (!rec) throw new ValidationError('That customer has no Giggit history yet.');
   return { customer: publicCustomer(rec), ratings: customerRatings(phone) };
+}
+
+/* ---- Normal accounts (Fix Round 1, Nov 28) ----
+   One normal signup page is the front door for both roles: first name,
+   last name, email, phone, password + confirm. Date of birth and
+   address are optional profile fields, never required at signup.
+   The account is keyed by phone, like the customer record. The
+   approval gate lives on the Gigger / customer records the account
+   unlocks — those start PENDING, as before.
+   The password is the shared test password 1234 (see
+   TEST_SHARED_PASSWORD above): the field stays on the page so the
+   signup looks and flows like a real one, and the test script tells
+   the tester to type 1234. It is stored on the test record only, in
+   passwordTestOnly, and NEVER served by any public endpoint. Real
+   password integrity is a production item on the Fix Plan. */
+function validateAccount(body) {
+  const firstName = cleanText(body.firstName, 100);
+  if (firstName.length < 2) throw new ValidationError('First name needs at least 2 characters.');
+  const lastName = cleanText(body.lastName, 100);
+  if (lastName.length < 2) throw new ValidationError('Last name needs at least 2 characters.');
+  const email = cleanText(body.email, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ValidationError('Give a valid email address — name@example.com.');
+  const phone = cleanText(body.phone, 40);
+  if (phone.length < 7) throw new ValidationError('Give a phone number so we can reach you.');
+  const password = String(body.password || '');
+  const confirmPassword = String(body.confirmPassword || '');
+  if (password !== TEST_SHARED_PASSWORD || confirmPassword !== TEST_SHARED_PASSWORD) {
+    throw new ValidationError('For the test, the password is 1234 for every account — type 1234 in both boxes.');
+  }
+  /* Date of birth and address are OPTIONAL — never required at signup.
+     A birth date that is given must be a real date in the past. */
+  let dob = '';
+  const dobRaw = cleanText(body.dob, 20);
+  if (dobRaw !== '') {
+    const at = new Date(dobRaw);
+    if (Number.isNaN(at.getTime()) || at.getTime() > Date.now()) {
+      throw new ValidationError('That date of birth does not look right — pick a date in the past, or leave it blank.');
+    }
+    dob = dobRaw;
+  }
+  const address = cleanText(body.address, 200);
+  return { firstName, lastName, email, phone, dob, address };
+}
+
+function publicAccount(account) {
+  return {
+    phone: account.phone,
+    firstName: account.firstName,
+    lastName: account.lastName,
+    name: account.firstName + ' ' + account.lastName,
+    email: account.email,
+    dob: account.dob || '',
+    address: account.address || '',
+    createdAt: account.createdAt,
+  };
+}
+
+function createAccount(body) {
+  const fields = validateAccount(body);
+  const state = load();
+  let account = state.accounts.find((entry) => entry.phone === fields.phone);
+  let isNew = false;
+  if (!account) {
+    account = {
+      ...fields,
+      /* Test password only — see TEST_SHARED_PASSWORD. Never served
+         by any public endpoint; never a real credential. */
+      passwordTestOnly: TEST_SHARED_PASSWORD,
+      createdAt: nowIso(),
+    };
+    state.accounts.push(account);
+    isNew = true;
+    logEvent(state, 'supply', 'account_created', null, { customerPhone: fields.phone });
+  } else {
+    account.firstName = fields.firstName;
+    account.lastName = fields.lastName;
+    account.email = fields.email;
+    account.dob = fields.dob;
+    account.address = fields.address;
+    account.passwordTestOnly = TEST_SHARED_PASSWORD;
+  }
+  save(state);
+  return { account: publicAccount(account), isNew };
+}
+
+function getAccountByPhone(phone) {
+  const state = load();
+  const key = cleanText(phone, 40);
+  return state.accounts.find((entry) => entry.phone === key) || null;
 }
 
 /* ---- Admin approvals (pro test script, Nov 28) ----
@@ -1091,11 +1266,25 @@ function setCustomerStatus(phone, status) {
   return publicCustomer(rec);
 }
 
+/* Admin view of a customer (Fix Round 1): the public face plus the
+   account fields the admin checks — name split, email, birth date,
+   address. Operator-only, like adminGigger. */
+function adminCustomer(customer) {
+  return {
+    ...publicCustomer(customer),
+    firstName: customer.firstName || '',
+    lastName: customer.lastName || '',
+    email: customer.email || '',
+    dob: customer.dob || '',
+    address: customer.address || '',
+  };
+}
+
 function listPendingApprovals() {
   const state = load();
   return {
     giggers: state.giggers.filter((g) => (g.status || 'approved') === 'pending').map(adminGigger),
-    customers: state.customers.filter((c) => (c.status || 'approved') === 'pending').map(publicCustomer),
+    customers: state.customers.filter((c) => (c.status || 'approved') === 'pending').map(adminCustomer),
   };
 }
 
@@ -2321,6 +2510,9 @@ module.exports = {
   listNotifications,
   markNotificationRead,
   addTestPaymentMethod,
+  createAccount,
+  publicAccount,
+  getAccountByPhone,
   signupCustomer,
   customerStatus,
   setGiggerStatus,

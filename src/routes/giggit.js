@@ -542,6 +542,18 @@ router.get('/api/giggit/customers/:phone', requireAdmin, (req, res) => {
   }
 });
 
+/* ---- Normal accounts (Fix Round 1, Nov 28) ----
+   One normal signup page is the front door for both roles. The
+   password is the shared test password 1234 — see the store; real
+   password integrity is a production item on the Fix Plan. */
+router.post('/api/giggit/accounts', throttleWrites, (req, res) => {
+  try {
+    res.status(201).json(store.createAccount(req.body || {}));
+  } catch (err) {
+    badRequest(res, err);
+  }
+});
+
 /* ---- Customer signup + status (pro test script, Nov 28) ----
    Lightweight: name + phone creates (or returns) the customer record.
    A new record starts PENDING. The status read is public by phone —
@@ -549,7 +561,11 @@ router.get('/api/giggit/customers/:phone', requireAdmin, (req, res) => {
 router.post('/api/giggit/customers/signup', throttleWrites, (req, res) => {
   try {
     const body = req.body || {};
-    res.status(201).json(store.signupCustomer({ name: String(body.name || ''), phone: String(body.phone || '') }));
+    res.status(201).json(store.signupCustomer({
+      name: String(body.name || ''),
+      phone: String(body.phone || ''),
+      accountPhone: String(body.accountPhone || ''),
+    }));
   } catch (err) {
     badRequest(res, err);
   }

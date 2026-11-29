@@ -5,9 +5,15 @@
  * Giggit pro test-script tests — Tee's three-role professional script
  * (Nov 28, Updates 3 + 4): Gigger + Client + Admin, in run order.
  *
- *  - Gigger signup collects proof of address, tax reg, reference and
- *    background check; tier shows; the account starts PENDING.
- *  - Client signup is lightweight (name + phone) and also starts PENDING.
+ *  - Normal signup (Fix Round 1): one account page first — first
+ *    name, last name, email, phone, password 1234 for the test (one
+ *    shared test password, no strength rules, no lockouts); date of
+ *    birth + address optional. Step 2, Giggers only, is "complete
+ *    your Gigger profile" (proof of address, tax reg, reference and
+ *    background check; tier shows; the account starts PENDING).
+ *    Clients go straight in after signup.
+ *  - Client signup goes through the same normal account, then the
+ *    customer record — and also starts PENDING.
  *  - The admin approves/rejects both roles from the Admin view; only
  *    APPROVED giggers match or accept; only APPROVED customers post.
  *  - The notification chain covers accept, arrive, start, sat and
@@ -34,14 +40,26 @@ const {
 
 const PORT = 3107;
 const CUSTOMER = { name: 'Pro Test Customer', phone: '+17585559905' };
-const GIGGER = {
-  name: 'Pro Test Gigger', phone: '+17585559951', parish: 'Castries', area: 'Pro Area',
+/* Fix Round 1: the normal signup comes first (Step 1), then the
+   Gigger profile (Step 2). The test password is 1234 for every
+   account — shared, no strength rules, no lockouts. */
+const ACCOUNT = {
+  firstName: 'Pro', lastName: 'Test Gigger', email: 'pro.gigger@test.example',
+  phone: '+17585559951', password: '1234', confirmPassword: '1234',
+  dob: '1990-05-14', address: '12 Main St, Castries',
+};
+const PROFILE = {
+  parish: 'Castries', area: 'Pro Area',
   idType: 'National ID', idNumber: 'PRO1234',
   proofOfAddress: 'Utility bill — 12 Main St, Castries',
   taxReg: 'IRD-987654', reference: 'Marta Joseph +17584550001',
   backgroundCheck: 'Consent given 2026-11-28',
   skills: ['Cleaning'], certifications: [],
   lat: 14.005, lng: -60.99,
+};
+const CUSTOMER_ACCOUNT = {
+  firstName: 'Pro', lastName: 'Test Customer', email: 'pro.customer@test.example',
+  phone: '+17585559905', password: '1234', confirmPassword: '1234',
 };
 
 const S = {}; // shared state across checks
@@ -95,16 +113,50 @@ async function driveToCompleted(port) {
 }
 
 const checks = [
-  ['G1 — Gigger signup collects the verification fields, starts PENDING at tier 1', async (port) => {
-    const r = await req(port, 'POST', '/api/giggit/giggers', GIGGER);
-    assertEq(r.status, 201, 'signup status');
+  ['A0 — The normal account validates like a real signup, password 1234 for everyone', async (port) => {
+    const badEmail = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, email: 'not-an-email' });
+    assertEq(badEmail.status, 400, 'a bad email is refused');
+    const badPassword = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, password: '9999', confirmPassword: '9999' });
+    assertEq(badPassword.status, 400, 'any password but 1234 is refused');
+    assert(badPassword.json.error.includes('1234'), 'the refusal says the test password is 1234');
+    const mismatch = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, confirmPassword: '12345' });
+    assertEq(mismatch.status, 400, 'a mismatched confirmation is refused');
+    const noLast = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, lastName: '' });
+    assertEq(noLast.status, 400, 'a missing last name is refused');
+    const badDob = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, dob: '2099-01-01' });
+    assertEq(badDob.status, 400, 'a future birth date is refused');
+    const noOptional = await req(port, 'POST', '/api/giggit/accounts', {
+      firstName: 'Opt', lastName: 'Out', email: 'opt.out@test.example',
+      phone: '+17585559950', password: '1234', confirmPassword: '1234',
+    });
+    assertEq(noOptional.status, 201, 'no birth date or address still signs up');
+    assertEq(noOptional.json.account.dob, '', 'birth date stays blank when skipped');
+    const again = await req(port, 'POST', '/api/giggit/accounts', { ...ACCOUNT, phone: '+17585559950' });
+    assertEq(again.status, 201, 'signing up twice returns the same account');
+    assertEq(again.json.isNew, false, 'second signup is not new');
+    const noAccount = await req(port, 'POST', '/api/giggit/giggers', { ...PROFILE });
+    assertEq(noAccount.status, 400, 'step 2 without an account (and without a name) is refused');
+  }],
+
+  ['G1 — Normal signup, then complete the Gigger profile: PENDING at tier 1', async (port) => {
+    const a = await req(port, 'POST', '/api/giggit/accounts', ACCOUNT);
+    assertEq(a.status, 201, 'account signup status');
+    assertEq(a.json.isNew, true, 'first account signup is new');
+    assertEq(a.json.account.name, 'Pro Test Gigger', 'the account carries the full name');
+    assert(!JSON.stringify(a.json).includes('1234'), 'the test password never leaks in the account response');
+    const r = await req(port, 'POST', '/api/giggit/giggers', { accountPhone: ACCOUNT.phone, ...PROFILE });
+    assertEq(r.status, 201, 'profile completion status');
     S.giggerId = r.json.gigger.id;
     assertEq(r.json.gigger.status, 'pending', 'a new Gigger starts pending approval');
     assertEq(r.json.gigger.tier, 1, 'a new Gigger starts at tier 1');
+    assertEq(r.json.gigger.name, 'Pro Test Gigger', 'the name comes from the account');
     const prof = await req(port, 'GET', `/api/giggit/giggers/${S.giggerId}`);
     assert(!JSON.stringify(prof.json).includes('IRD-987654'), 'tax number never leaks on the public profile');
     assert(!JSON.stringify(prof.json).includes('Utility bill'), 'proof of address never leaks on the public profile');
     assert(!JSON.stringify(prof.json).includes('PRO1234'), 'ID number never leaks on the public profile');
+    assert(!JSON.stringify(prof.json).includes('pro.gigger@test.example'), 'email never leaks on the public profile');
+    const twice = await req(port, 'POST', '/api/giggit/giggers', { accountPhone: ACCOUNT.phone, ...PROFILE });
+    assertEq(twice.status, 400, 'a second profile for the same account is refused');
   }],
 
   ['G2 — A pending Gigger matches nobody and accepts nothing', async (port) => {
@@ -122,17 +174,21 @@ const checks = [
     assertEq(q.status, 400, 'a pending Gigger cannot quote');
   }],
 
-  ['C1 — Customer signup is lightweight and starts PENDING', async (port) => {
-    const r = await req(port, 'POST', '/api/giggit/customers/signup', { name: CUSTOMER.name, phone: CUSTOMER.phone });
+  ['C1 — Customer signup goes through the normal account and starts PENDING', async (port) => {
+    const a = await req(port, 'POST', '/api/giggit/accounts', CUSTOMER_ACCOUNT);
+    assertEq(a.status, 201, 'customer account signup status');
+    const r = await req(port, 'POST', '/api/giggit/customers/signup', { accountPhone: CUSTOMER.phone });
     assertEq(r.status, 201, 'customer signup status');
     assertEq(r.json.customer.status, 'pending', 'a new customer starts pending approval');
     assertEq(r.json.customer.phone, CUSTOMER.phone, 'the customer record is keyed by phone');
     assertEq(r.json.isNew, true, 'first signup is new');
-    const again = await req(port, 'POST', '/api/giggit/customers/signup', { name: CUSTOMER.name, phone: CUSTOMER.phone });
+    const again = await req(port, 'POST', '/api/giggit/customers/signup', { accountPhone: CUSTOMER.phone });
     assertEq(again.status, 201, 'signing up twice returns the same record');
     assertEq(again.json.isNew, false, 'second signup is not new');
     const st = await req(port, 'GET', `/api/giggit/customer-status?phone=${encodeURIComponent(CUSTOMER.phone)}`);
     assertEq(st.json.customer.status, 'pending', 'status read shows pending');
+    const noAccount = await req(port, 'POST', '/api/giggit/customers/signup', { accountPhone: '+17580000000' });
+    assertEq(noAccount.status, 400, 'signup with no account is refused');
   }],
 
   ['C2 — A pending customer cannot post', async (port) => {
@@ -158,7 +214,9 @@ const checks = [
   }],
 
   ['A2 — A rejected Gigger cannot accept (reject path)', async (port) => {
-    const r = await req(port, 'POST', '/api/giggit/giggers', { ...GIGGER, name: 'Rejected Gigger', phone: '+17585559952', idNumber: 'REJ1234' });
+    const r = await req(port, 'POST', '/api/giggit/giggers', {
+      name: 'Rejected Gigger', phone: '+17585559952', ...PROFILE, idNumber: 'REJ1234',
+    });
     assertEq(r.status, 201, 'rejected-candidate signup status');
     const rej = await req(port, 'POST', `/api/giggit/admin/giggers/${r.json.gigger.id}/reject`, {}, { headers: adminHeaders });
     assertEq(rej.status, 200, 'reject status');
@@ -284,16 +342,46 @@ const checks = [
     assertEq(detail.json.gig.ratings.length, 2, 'both ratings ride on the gig');
   }],
 
-  ['UI — The three-role script is reachable from the page', async (port) => {
+  ['UI — The normal signup page is the front door, Uber-grade', async (port) => {
     const html = fs.readFileSync(path.join(ROOT, 'public/giggit/index.html'), 'utf8');
     const js = fs.readFileSync(path.join(ROOT, 'public/giggit/giggit.js'), 'utf8');
-    assert(html.includes('id="reg-proof"'), 'the signup form asks for proof of address');
-    assert(html.includes('id="reg-taxreg"'), 'the signup form asks for a tax registration number');
-    assert(html.includes('id="reg-reference"'), 'the signup form asks for a reference (Level 2)');
-    assert(html.includes('id="reg-bgcheck"'), 'the signup form asks for a background check (Level 3)');
+    const css = fs.readFileSync(path.join(ROOT, 'public/giggit/giggit.css'), 'utf8');
+    /* Step 1 — the normal account: first name, last name, email,
+       phone, password + confirm, birth date + address optional. */
+    assert(html.includes('id="su-firstname"'), 'the signup asks for a first name');
+    assert(html.includes('id="su-lastname"'), 'the signup asks for a last name');
+    assert(html.includes('id="su-email"'), 'the signup asks for an email');
+    assert(html.includes('id="su-phone"'), 'the signup asks for a phone');
+    assert(html.includes('id="su-password"'), 'the signup asks for a password');
+    assert(html.includes('id="su-confirm"'), 'the signup asks to confirm the password');
+    assert(html.includes('id="su-dob"'), 'the signup offers a birth date (optional)');
+    assert(html.includes('id="su-address"'), 'the signup offers an address (optional)');
+    assert(html.includes('1234'), 'the signup says the test password is 1234');
+    assert(html.includes('not a secured login'), 'the signup says plainly the test password is not secured');
+    assert(html.includes('step-pills'), 'the signup shows the step pills');
+    assert(html.includes('id="signup-success"'), 'the signup has a clear success state');
+    /* Inline validation: errors next to the field that failed. */
+    assert(html.includes('field-error'), 'each field has its own error line');
+    assert(js.includes('validateSignupField'), 'fields validate inline');
+    assert(js.includes('revalidateSignupField'), 'errors clear as you fix the field');
+    assert(js.includes('showSignup'), 'the testing link opens the normal signup');
+    assert(js.includes('submitSignup'), 'the signup submits as one account');
+    assert(js.includes('signupNext'), 'the success state leads to the next step');
+    /* Step 2 — complete the Gigger profile, grouped, not a dump. */
+    assert(html.includes('Complete your Gigger profile'), 'step 2 is named as completing the profile');
+    assert(html.includes('id="reg-proof"'), 'step 2 asks for proof of address');
+    assert(html.includes('id="reg-taxreg"'), 'step 2 asks for a tax registration number');
+    assert(html.includes('id="reg-reference"'), 'step 2 asks for a reference (Level 2)');
+    assert(html.includes('id="reg-bgcheck"'), 'step 2 asks for a background check (Level 3)');
+    assert(html.includes('form-section'), 'step 2 groups its fields into sections');
+    assert(!html.includes('id="reg-name"'), 'step 2 no longer asks for the name up front');
+    assert(!html.includes('id="reg-phone"'), 'step 2 no longer asks for the phone up front');
     assert(html.includes('PENDING'), 'the signup copy says the account starts pending');
     assert(html.includes('id="client-status"'), 'the customer box shows the account status');
     assert(html.includes("startDemoTest('admin')"), 'the landing page reaches the Admin view');
+    assert(css.includes('.field-error'), 'errors are styled next to the field');
+    assert(css.includes('.step-pill'), 'the step pills are styled');
+    assert(css.includes('.btn.block'), 'the primary button runs full-width');
     assert(js.includes('submitDispute'), 'the UNSAT form submits a dispute with a photo');
     assert(js.includes('dispute-photo'), 'the dispute photo is served and shown');
     assert(js.includes('waiting-banner'), 'the Gigger waiting state is shown in plain words');

@@ -1,6 +1,7 @@
 'use strict';
-/* Giggit MVP front-end. No accounts yet — "Testing as" picks a Gigger
-   from the registered list (stored in localStorage). */
+/* Giggit MVP front-end. Accounts are normal signups now (first name,
+   last name, email, phone, password 1234 for the test) — "Testing as"
+   still picks a Gigger for the test, and the account signs you in. */
 
 let meta = null;
 let gigs = [];
@@ -19,10 +20,18 @@ const ROLE_TABS = {
   client: [['post', 'Post a gig'], ['mygigs', 'My gigs'], ['about', 'About']],
   admin: [['admin', 'All gigs'], ['overview', 'Overview'], ['giggers', GIG + 'gers'], ['about', 'About']],
 };
-const ALL_VIEWS = ['gigs', 'post', 'giggers', 'wallet', 'about', 'mygigs', 'admin', 'overview'];
+const ALL_VIEWS = ['gigs', 'post', 'giggers', 'wallet', 'about', 'mygigs', 'admin', 'overview', 'signup'];
 let clientName = localStorage.getItem('giggit-client-name') || '';
 let clientPhone = localStorage.getItem('giggit-client-phone') || '';
 let adminGigs = [];
+
+/* ---- Normal signup (Fix Round 1): one normal account page is the
+   front door for both roles. Step 1 = the account. Step 2, Giggers
+   only = "complete your Gigger profile". Clients go straight in. */
+let signupRole = localStorage.getItem('giggit-signup-role') || 'gigger';
+let signupAccountPhone = localStorage.getItem('giggit-account-phone') || '';
+let signupAccountName = localStorage.getItem('giggit-account-name') || '';
+let signupAccountEmail = localStorage.getItem('giggit-account-email') || '';
 
 const $ = (id) => document.getElementById(id);
 
@@ -460,6 +469,14 @@ async function openNotification(id, gigId, giggerId, customerPhone) {
 }
 
 function renderGiggers() {
+  /* Fix Round 1: step 2 needs the account from step 1 — say whose
+     account this profile hangs on, or send them to step 1 first. */
+  const regLine = $('reg-account-line');
+  if (regLine) {
+    regLine.textContent = signupAccountPhone
+      ? 'Signed up as ' + (signupAccountName || signupAccountPhone) + ' — this is Step 2 of 2. Your name and phone already ride on your account.'
+      : 'Step 1 first — create your account, then come back here to finish your Gigger profile.';
+  }
   $('gigger-list').innerHTML = '<h3>Registered Giggers</h3>'
     + (giggers.length ? giggers.map((g) =>
       '<div class="card"><h3>' + esc(g.name) + ' '
@@ -608,28 +625,20 @@ async function renderMyGigs() {
 }
 
 function saveClientIdentity() {
-  clientName = ($('client-name') || {}).value.trim();
-  clientPhone = ($('client-phone') || {}).value.trim();
-  if (clientName.length < 2) {
-    alert('Give your name so the Gigger knows who you are.');
-    return;
-  }
-  if (clientPhone.length < 7) {
-    alert('Give a phone number so your gigs can be matched to you.');
-    return;
-  }
-  localStorage.setItem('giggit-client-name', clientName);
-  localStorage.setItem('giggit-client-phone', clientPhone);
-  fillClientIdentity();
-  /* Pro test script: saving here also creates the customer account
-     (starts pending — the admin approves it, then you can post). */
-  signupCustomer().then(() => renderMyGigs());
+  /* Fix Round 1: the client box is a doorway to the normal signup —
+     the name and phone ride on the account, not on this box. */
+  showSignup('client');
 }
 
 async function signupCustomer() {
   try {
+    /* Fix Round 1: with an account, the customer record comes from
+       it; without one (old demo flow), name + phone as before. */
+    const body = signupAccountPhone
+      ? { accountPhone: signupAccountPhone }
+      : { name: clientName, phone: clientPhone };
     const data = await api('/api/giggit/customers/signup', {
-      method: 'POST', body: JSON.stringify({ name: clientName, phone: clientPhone }),
+      method: 'POST', body: JSON.stringify(body),
     });
     const status = data.customer.status;
     const el = $('client-status');
@@ -666,12 +675,18 @@ async function refreshClientStatus() {
 }
 
 function fillClientIdentity() {
-  if ($('client-name')) $('client-name').value = clientName;
-  if ($('client-phone')) $('client-phone').value = clientPhone;
   const formName = $('gig-name');
   if (formName && clientName) formName.value = clientName;
   const formPhone = $('gig-phone');
   if (formPhone && clientPhone) formPhone.value = clientPhone;
+  const text = $('client-box-text');
+  if (text) {
+    text.textContent = clientPhone
+      ? 'Signed in as ' + clientName + ' — ' + clientPhone + '. Your gigs are matched by phone.'
+      : 'Create a normal account first — first name, last name, email, phone, password 1234 for the test. Then post your gig.';
+  }
+  const btn = $('client-signup-btn');
+  if (btn) btn.classList.toggle('hidden', !!clientPhone);
   refreshClientStatus();
 }
 
@@ -731,9 +746,9 @@ async function renderAdmin() {
     : ((approvals.giggers.length + approvals.customers.length) === 0
       ? '<p class="meta">No accounts waiting — every signup is approved or rejected.</p>'
       : (approvals.giggers.map((g) => '<div class="approval-row"><b>' + esc(g.name) + '</b> — Gigger, Level ' + g.tier + ', ' + esc(g.parish) + (g.area ? ' — ' + esc(g.area) : '') + ' • ' + esc(g.skills.join(', '))
-        + '<br><span class="meta">ID: ' + esc(g.idType || '—') + ' ' + esc(g.idNumber || '') + (g.proofOfAddress ? ' • Proof of address: ' + esc(g.proofOfAddress) : '') + (g.taxReg ? ' • Tax reg: ' + esc(g.taxReg) : '') + (g.reference ? ' • Reference: ' + esc(g.reference) : '') + (g.backgroundCheck ? ' • Background check: ' + esc(g.backgroundCheck) : '') + '</span>'
+        + '<br><span class="meta">ID: ' + esc(g.idType || '—') + ' ' + esc(g.idNumber || '') + (g.email ? ' • Email: ' + esc(g.email) : '') + (g.proofOfAddress ? ' • Proof of address: ' + esc(g.proofOfAddress) : '') + (g.taxReg ? ' • Tax reg: ' + esc(g.taxReg) : '') + (g.reference ? ' • Reference: ' + esc(g.reference) : '') + (g.backgroundCheck ? ' • Background check: ' + esc(g.backgroundCheck) : '') + '</span>'
         + '<br><button class="btn small leaf" type="button" onclick="approveGigger(\'' + esc(g.id) + '\')">Approve</button> <button class="btn small danger" type="button" onclick="rejectGigger(\'' + esc(g.id) + '\')">Reject</button></div>').join('')
-        + approvals.customers.map((c) => '<div class="approval-row"><b>' + esc(c.name || '—') + '</b> — Customer, ' + esc(c.phone)
+        + approvals.customers.map((c) => '<div class="approval-row"><b>' + esc(c.name || '—') + '</b> — Customer, ' + esc(c.phone) + (c.email ? ' • ' + esc(c.email) : '')
         + '<br><button class="btn small leaf" type="button" onclick="approveCustomer(\'' + esc(c.phone) + '\')">Approve</button> <button class="btn small danger" type="button" onclick="rejectCustomer(\'' + esc(c.phone) + '\')">Reject</button></div>').join('')));
   const disputesHtml = disputes === null
     ? '<p class="meta">Disputes need the operator token — save it above.</p>'
@@ -1627,12 +1642,171 @@ async function postGig(event) {
   }
 }
 
+/* ---- Normal signup (Fix Round 1) ----
+   One normal account page is the front door for both roles. The
+   password is the shared test password 1234 — the page says so in
+   plain words, and the field stays so the signup looks and flows
+   like a real one. Inline validation: each field is checked on blur
+   and re-checked as you fix it; the error sits next to the field
+   that failed. */
+
+function signupFieldError(id, msg) {
+  const err = $(id + '-err');
+  const input = $(id);
+  if (err) err.textContent = msg || '';
+  if (input) {
+    input.classList.toggle('invalid', !!msg);
+    input.classList.toggle('valid', !msg && input.value.trim() !== '');
+  }
+  return !msg;
+}
+
+function validateSignupField(id) {
+  const el = $(id);
+  const v = el ? el.value : '';
+  const t = v.trim();
+  switch (id) {
+    case 'su-firstname': return signupFieldError(id, t.length < 2 ? 'First name needs at least 2 characters.' : '');
+    case 'su-lastname': return signupFieldError(id, t.length < 2 ? 'Last name needs at least 2 characters.' : '');
+    case 'su-email': return signupFieldError(id, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? '' : 'That email does not look right — name@example.com.');
+    case 'su-phone': return signupFieldError(id, t.length < 7 ? 'Give a phone number so we can reach you.' : '');
+    case 'su-password': return signupFieldError(id, v !== '1234' ? 'For the test, the password is 1234 — type 1234.' : '');
+    case 'su-confirm': return signupFieldError(id, v === '' || v !== ($('su-password') || {}).value ? 'Passwords must match — type 1234 in both boxes.' : '');
+    case 'su-dob': {
+      if (!t) return signupFieldError(id, '');
+      const at = new Date(t);
+      return signupFieldError(id, Number.isNaN(at.getTime()) || at.getTime() > Date.now() ? 'That date does not look right — pick a date in the past, or leave it blank.' : '');
+    }
+    default: return true;
+  }
+}
+
+/* Re-check only once the field has already shown an error — no
+   nagging while you are still typing the first time. */
+function revalidateSignupField(id) {
+  const input = $(id);
+  if (input && input.classList.contains('invalid')) validateSignupField(id);
+  else if (input) input.classList.remove('valid');
+}
+
+function showSignup(role) {
+  signupRole = role === 'client' ? 'client' : 'gigger';
+  localStorage.setItem('giggit-signup-role', signupRole);
+  ALL_VIEWS.forEach((name) => { const view = $('view-' + name); if (view) view.classList.add('hidden'); });
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('active'));
+  $('view-signup').classList.remove('hidden');
+  $('signup-step-1').classList.remove('hidden');
+  $('signup-success').classList.add('hidden');
+  $('pill-1').classList.add('active');
+  $('pill-1').classList.remove('done');
+  $('pill-2').classList.remove('active', 'done');
+  $('pill-2-label').textContent = signupRole === 'gigger' ? 'Gigger profile' : 'Post a gig';
+  $('signup-role-name').textContent = signupRole === 'gigger' ? 'Gigger' : 'Customer';
+  $('signup-role-line').textContent = signupRole === 'gigger'
+    ? 'A normal account — first name, last name, email, phone, and a password. After this, Step 2 asks for your Gigger profile: ID, documents, skills.'
+    : 'A normal account — first name, last name, email, phone, and a password. After this you are straight in — post your first gig once the admin approves you.';
+  /* Returning device: prefill from the account already on it. */
+  if (signupAccountPhone) {
+    const parts = (signupAccountName || '').split(' ');
+    if (parts[0]) $('su-firstname').value = parts[0];
+    if (parts.length > 1) $('su-lastname').value = parts.slice(1).join(' ');
+    if (signupAccountEmail) $('su-email').value = signupAccountEmail;
+    $('su-phone').value = signupAccountPhone;
+    $('signup-submit').textContent = 'Continue with this account';
+  } else {
+    $('signup-submit').textContent = 'Create my account';
+  }
+  currentTab = 'signup';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchSignupRole() {
+  showSignup(signupRole === 'gigger' ? 'client' : 'gigger');
+}
+
+async function submitSignup(event) {
+  event.preventDefault();
+  const fields = ['su-firstname', 'su-lastname', 'su-email', 'su-phone', 'su-password', 'su-confirm', 'su-dob'];
+  const ok = fields.map(validateSignupField).every(Boolean);
+  if (!ok) {
+    const firstBad = fields.find((id) => $(id) && $(id).classList.contains('invalid'));
+    if (firstBad) $(firstBad).focus();
+    showMsg('signup-msg', 'Check the fields above — the ones in red need fixing.', false);
+    return;
+  }
+  const body = {
+    firstName: $('su-firstname').value.trim(),
+    lastName: $('su-lastname').value.trim(),
+    email: $('su-email').value.trim(),
+    phone: $('su-phone').value.trim(),
+    password: $('su-password').value,
+    confirmPassword: $('su-confirm').value,
+    dob: $('su-dob').value,
+    address: $('su-address').value.trim(),
+  };
+  try {
+    const data = await api('/api/giggit/accounts', { method: 'POST', body: JSON.stringify(body) });
+    signupAccountPhone = data.account.phone;
+    signupAccountName = data.account.name;
+    signupAccountEmail = data.account.email;
+    localStorage.setItem('giggit-account-phone', signupAccountPhone);
+    localStorage.setItem('giggit-account-name', signupAccountName);
+    localStorage.setItem('giggit-account-email', signupAccountEmail);
+    if (signupRole === 'client') {
+      /* The customer record is the account's role record — it starts
+         PENDING, like every new signup. */
+      clientName = data.account.name;
+      clientPhone = data.account.phone;
+      localStorage.setItem('giggit-client-name', clientName);
+      localStorage.setItem('giggit-client-phone', clientPhone);
+      await signupCustomer();
+      fillClientIdentity();
+    }
+    renderSignupSuccess(data.account);
+  } catch (err) {
+    showMsg('signup-msg', err.message, false);
+  }
+}
+
+function renderSignupSuccess(account) {
+  $('signup-step-1').classList.add('hidden');
+  $('signup-success').classList.remove('hidden');
+  $('pill-1').classList.add('done');
+  $('pill-1').classList.remove('active');
+  $('pill-2').classList.add('active');
+  $('signup-success-title').textContent = 'Welcome, ' + account.firstName + ' — your account is created';
+  if (signupRole === 'gigger') {
+    $('signup-success-text').textContent = 'Your account is PENDING approval: the admin checks your documents, then approves you. Next: complete your Gigger profile (Step 2) — your ID, your documents, your skills.';
+    $('signup-next').textContent = 'Continue — complete your Gigger profile';
+  } else {
+    $('signup-success-text').textContent = 'Your account is PENDING approval: the admin approves it, then you can post. You are in — post your first gig when you are approved.';
+    $('signup-next').textContent = 'Continue — post your first gig';
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function signupNext() {
+  if (signupRole === 'gigger') {
+    showTab('giggers');
+  } else {
+    setRole('client');
+    showTab('post');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 async function registerGigger(event) {
   event.preventDefault();
+  /* Step 2 needs the account from Step 1 — the name and phone ride
+     on it, never re-typed here. */
+  if (!signupAccountPhone) {
+    showMsg('reg-msg', 'Create your account first (Step 1) — it takes a minute, then come back here to finish your Gigger profile.', false);
+    setTimeout(() => showSignup('gigger'), 1200);
+    return;
+  }
   const skills = Array.from(document.querySelectorAll('#reg-skills input:checked')).map((el) => el.value);
   const body = {
-    name: $('reg-name').value,
-    phone: $('reg-phone').value,
+    accountPhone: signupAccountPhone,
     parish: 'Castries',
     area: $('reg-area').value,
     idType: $('reg-idtype').value,
@@ -1673,13 +1847,14 @@ async function registerGigger(event) {
 }
 
 /* ---- Demo test flow (Nov 28): the testing link on the landing page.
-   One tap puts you in the right view — Gigger signup or customer post.
-   Both views are reachable from the landing page, no picker needed. */
+   One tap puts you in the right view — the normal signup first, then
+   the role step. Both views are reachable from the landing page, no
+   picker needed. */
 function startDemoTest(asRole) {
   setRole(asRole);
-  if (asRole === 'client') showTab('post');
+  if (asRole === 'client') showSignup('client');
   else if (asRole === 'admin') showTab('admin');
-  else showTab('giggers');
+  else showSignup('gigger');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

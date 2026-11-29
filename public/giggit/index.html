@@ -46,7 +46,7 @@
       <button class="btn leaf" type="button" onclick="startDemoTest('client')">Test as a Customer — post a gig</button>
       <button class="btn ghost" type="button" onclick="startDemoTest('admin')">Test as Admin — approve accounts &amp; see disputes</button>
     </div>
-    <p class="hint">Start with the Gigger — sign up on the Giggers tab and you are in, no picker needed. Then the Admin approves the new account (operator token first), then switch to the customer phone and post. Test Giggers (Tina, Tom, Tammy) are already in the pool, so matching works on the first try.</p>
+    <p class="hint">Start with the Gigger — create a normal account (first name, last name, email, phone, password 1234 for the test), then complete the Gigger profile. Then the Admin approves the new account (operator token first), then switch to the customer and post. Test Giggers (Tina, Tom, Tammy) are already in the pool, so matching works on the first try.</p>
   </div>
   <div class="role-switch" id="role-switch">
     <span class="role-label">I am using Giggit as:</span>
@@ -57,27 +57,90 @@
   <div class="whoami" id="whoami-box">
     <b>Testing as:</b> <span id="whoami-label">nobody yet</span>
     <select id="whoami" onchange="setWhoAmI(this.value)">
-      <option value="">— Pick who you are (MVP test, no accounts yet) —</option>
+      <option value="">— Pick who you are —</option>
     </select>
-    <div class="hint">Pick a Gigger to accept and work gigs, or leave it blank to browse and post as a customer.</div>
+    <div class="hint">Pick a Gigger to accept and work gigs — or sign up above and your name appears here.</div>
     <div class="hint">Prices in: <span class="curr-toggle"><button type="button" id="curr-xcd" class="active" onclick="setCurrency('XCD')">EC$</button><button type="button" id="curr-usd" onclick="setCurrency('USD')">US$</button></span> <span id="curr-rate"></span></div>
   </div>
 
   <div class="whoami hidden" id="client-box">
     <b>You are the customer:</b>
-    <div class="row">
-      <div>
-        <label for="client-name">Your name</label>
-        <input type="text" id="client-name" maxlength="100">
+    <p class="meta" id="client-box-text">Create a normal account first — first name, last name, email, phone, password 1234 for the test. Then post your gig.</p>
+    <button class="btn small" type="button" id="client-signup-btn" onclick="showSignup('client')">Create my account</button>
+    <div class="hint" id="client-status"></div>
+    <div class="hint">Your account starts pending — the admin approves it, then you can post. Your gigs are matched by phone.</div>
+  </div>
+
+  <div id="view-signup" class="hidden">
+    <div class="card signup-card">
+      <div class="step-pills">
+        <span class="step-pill active" id="pill-1"><span class="step-num">1</span> Create your account</span>
+        <span class="step-pill" id="pill-2"><span class="step-num">2</span> <span id="pill-2-label">Gigger profile</span></span>
       </div>
-      <div>
-        <label for="client-phone">Your phone</label>
-        <input type="tel" id="client-phone" maxlength="40" placeholder="+1 758 …">
+      <div id="signup-step-1">
+        <h3>Create your account</h3>
+        <p class="meta" id="signup-role-line">A normal account — first name, last name, email, phone, and a password. After this, Step 2 asks for your Gigger profile: ID, documents, skills.</p>
+        <div id="signup-msg" class="msg"></div>
+        <form id="signup-form" onsubmit="submitSignup(event)" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="su-firstname">First name</label>
+              <input type="text" id="su-firstname" maxlength="100" autocomplete="given-name" placeholder="e.g. Tina" onblur="validateSignupField('su-firstname')" oninput="revalidateSignupField('su-firstname')">
+              <div class="field-error" id="su-firstname-err"></div>
+            </div>
+            <div class="field">
+              <label for="su-lastname">Last name</label>
+              <input type="text" id="su-lastname" maxlength="100" autocomplete="family-name" placeholder="e.g. Test" onblur="validateSignupField('su-lastname')" oninput="revalidateSignupField('su-lastname')">
+              <div class="field-error" id="su-lastname-err"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="su-email">Email</label>
+            <input type="email" id="su-email" maxlength="120" autocomplete="email" placeholder="name@example.com" onblur="validateSignupField('su-email')" oninput="revalidateSignupField('su-email')">
+            <div class="field-error" id="su-email-err"></div>
+          </div>
+          <div class="field">
+            <label for="su-phone">Phone</label>
+            <input type="tel" id="su-phone" maxlength="40" autocomplete="tel" placeholder="+1 758 …" onblur="validateSignupField('su-phone')" oninput="revalidateSignupField('su-phone')">
+            <div class="field-error" id="su-phone-err"></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="su-password">Password</label>
+              <input type="password" id="su-password" autocomplete="new-password" placeholder="1234" onblur="validateSignupField('su-password')" oninput="revalidateSignupField('su-password')">
+              <div class="field-error" id="su-password-err"></div>
+            </div>
+            <div class="field">
+              <label for="su-confirm">Confirm password</label>
+              <input type="password" id="su-confirm" autocomplete="new-password" placeholder="1234" onblur="validateSignupField('su-confirm')" oninput="revalidateSignupField('su-confirm')">
+              <div class="field-error" id="su-confirm-err"></div>
+            </div>
+          </div>
+          <div class="test-note">Test build — the password for every test account is <b>1234</b>. Type 1234 in both boxes. This is a test account, not a secured login — real password security comes with the production login.</div>
+          <h4 class="form-section">About you — optional</h4>
+          <div class="row">
+            <div class="field">
+              <label for="su-dob">Date of birth <span class="opt">(optional)</span></label>
+              <input type="date" id="su-dob" onblur="validateSignupField('su-dob')" oninput="revalidateSignupField('su-dob')">
+              <div class="field-error" id="su-dob-err"></div>
+            </div>
+            <div class="field">
+              <label for="su-address">Address <span class="opt">(optional)</span></label>
+              <input type="text" id="su-address" maxlength="200" autocomplete="street-address" placeholder="e.g. 12 Main St, Castries">
+              <div class="field-error" id="su-address-err"></div>
+            </div>
+          </div>
+          <button class="btn block" type="submit" id="signup-submit">Create my account</button>
+          <p class="hint">Signing up as a <b id="signup-role-name">Gigger</b> — <a href="#" onclick="switchSignupRole(); return false;">switch role</a></p>
+        </form>
+      </div>
+      <div id="signup-success" class="hidden">
+        <div class="success-check">✓</div>
+        <h3 id="signup-success-title">Welcome — your account is created</h3>
+        <p id="signup-success-text"></p>
+        <button class="btn block" type="button" id="signup-next" onclick="signupNext()">Continue</button>
       </div>
     </div>
-    <button class="btn small" type="button" onclick="saveClientIdentity()">Create my customer account</button>
-    <div class="hint" id="client-status"></div>
-    <div class="hint">Creates your customer account — it starts pending, the admin approves it, then you can post. Your gigs are matched by phone.</div>
   </div>
 
   <div class="tabs" id="tabs"></div>
@@ -162,27 +225,20 @@
 
   <div id="view-giggers" class="hidden">
     <div class="card">
-      <h3>Become a Gigger — Level 1</h3>
-      <p class="meta">7-minute sign-up. Level 1 needs your ID only — that covers basic tasks. Your account starts PENDING: the admin checks your ID and documents, then approves you before you can accept gigs. Level 2 adds skills + a reference. Level 3 adds a background check + portfolio. Document checks are manual in this pilot — nothing is auto-verified.</p>
+      <h3>Complete your Gigger profile</h3>
+      <p class="meta">Step 2 of 2 — your account is created. Now your Gigger profile: your ID, your documents, your skills. Level 1 needs your ID only — that covers basic tasks. Your account starts PENDING: the admin checks your ID and documents, then approves you before you can accept gigs. Level 2 adds skills + a reference. Level 3 adds a background check + portfolio. Document checks are manual in this pilot — nothing is auto-verified.</p>
+      <p class="meta" id="reg-account-line">Step 1 first — create your account, then come back here to finish your Gigger profile.</p>
       <div id="reg-msg" class="msg"></div>
       <form id="reg-form" onsubmit="registerGigger(event)">
-        <label for="reg-name">Your name</label>
-        <input type="text" id="reg-name" maxlength="100" required>
-        <div class="row">
-          <div>
-            <label for="reg-phone">Phone</label>
-            <input type="tel" id="reg-phone" maxlength="40" required placeholder="+1 758 …">
-          </div>
-          <div>
-            <label for="reg-area">Area in Castries</label>
-            <input type="text" id="reg-area" maxlength="80" placeholder="e.g. Ciceron">
-          </div>
-        </div>
+        <h4 class="form-section">Where you work</h4>
+        <label for="reg-area">Area in Castries</label>
+        <input type="text" id="reg-area" maxlength="80" placeholder="e.g. Ciceron">
         <label>Your location (for closest-first matching)</label>
         <button class="btn small ghost" type="button" onclick="captureLocation('reg')">Use my location</button>
         <div class="hint" id="reg-loc-status">No location yet — matching falls back to area.</div>
         <input type="hidden" id="reg-lat">
         <input type="hidden" id="reg-lng">
+        <h4 class="form-section">Your ID — Level 1</h4>
         <div class="row">
           <div>
             <label for="reg-idtype">ID type</label>
@@ -197,19 +253,22 @@
             <input type="text" id="reg-idnum" maxlength="40" required>
           </div>
         </div>
+        <h4 class="form-section">Your documents</h4>
         <label for="reg-proof">Proof of address</label>
         <input type="text" id="reg-proof" maxlength="200" placeholder="e.g. Utility bill — 12 Main St, Castries">
         <div class="hint">What document proves where you live, and the address on it.</div>
         <label for="reg-taxreg">Tax registration number</label>
         <input type="text" id="reg-taxreg" maxlength="40" placeholder="e.g. Your IRD number">
+        <h4 class="form-section">Level 2 &amp; 3 — reference and background check</h4>
         <label for="reg-reference">Reference — Level 2</label>
         <input type="text" id="reg-reference" maxlength="200" placeholder="Name + phone of someone who can vouch for your work">
         <div class="hint">Optional now — a reference lifts you toward Level 2.</div>
         <label for="reg-bgcheck">Background check — Level 3</label>
         <input type="text" id="reg-bgcheck" maxlength="200" placeholder="Background check reference, or “consent given”">
         <div class="hint">Optional now — a background check lifts you toward Level 3, with your portfolio photos below.</div>
-        <label>Your skills (pick up to 8)</label>
+        <h4 class="form-section">Your skills (pick up to 8)</h4>
         <div class="checks" id="reg-skills"></div>
+        <h4 class="form-section">About you — optional</h4>
         <label for="reg-certs">Certifications (optional, up to 6)</label>
         <input type="text" id="reg-certs" maxlength="500" placeholder="e.g. Food Hygiene Certificate, Horticulture Certificate">
         <div class="hint">Optional — separate with commas. Your ID card is what verifies you.</div>
@@ -219,7 +278,7 @@
         <input type="file" id="reg-gallery" accept="image/*" multiple>
         <div class="hint">Your work, your tools, you on the job — customers see these on your profile. <span id="gallery-status"></span></div>
         <div id="gallery-previews"></div>
-        <button class="btn" type="submit">Join as a Gigger</button>
+        <button class="btn block" type="submit">Finish — create my Gigger profile</button>
       </form>
     </div>
     <div id="gigger-list"></div>
