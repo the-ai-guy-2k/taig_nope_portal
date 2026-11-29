@@ -73,7 +73,7 @@
   table.dest td.num{ font-weight:700; white-space:nowrap; }
   .updates{ list-style:none; margin:0; padding:0; }
   .updates li{
-    display:grid; grid-template-columns:130px 1fr; gap:14px; padding:16px 0;
+    display:grid; grid-template-columns:130px 1fr; gap:14px; padding:12px 0;
     border-bottom:1px solid rgba(205,161,64,.16);
   }
   .updates li:first-child{ border-top:1px solid rgba(205,161,64,.16); }
@@ -139,6 +139,20 @@
   .level-switch button{ font-family:"Barlow",system-ui,sans-serif; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
   .level-switch button.active{ background:var(--gold); border-color:var(--gold); color:#182941; }
   .level-switch .level-note{ color:var(--muted); font-size:15px; }
+
+  /* Simplified hub (Nov 29, 2026): the trail is one clean list, one line per stop. */
+  .trail{ list-style:none; margin:0; padding:0; }
+  .trail li{ display:grid; grid-template-columns:44px 1fr; gap:14px; padding:15px 0; border-bottom:1px solid rgba(205,161,64,.16); align-items:baseline; }
+  .trail li:first-child{ border-top:1px solid rgba(205,161,64,.16); }
+  .trail li[hidden]{ display:none; }
+  .updates li[hidden]{ display:none; }
+  .trail .num{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:26px; color:var(--gold-bright); }
+  .trail .stop a{ color:var(--ink); text-decoration:none; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:24px; text-transform:uppercase; letter-spacing:.02em; }
+  .trail .stop a:hover{ color:var(--gold-bright); }
+  .trail .stop .tease{ display:block; color:var(--muted); font-size:16px; margin-top:2px; }
+  @media (max-width:640px){
+    .trail li{ grid-template-columns:32px 1fr; gap:10px; }
+  }
 </style>
 </head>
 <body>
@@ -160,11 +174,9 @@
 <p class="eyebrow">TAIG &amp; Associates · Investor Portfolio — made for Lucas, and others like him — builders and backers</p>
 <h1>Investor <span>Portfolio.</span></h1>
 <p class="tagline">This is not a presentation you say no to and walk away from.</p>
-<div data-level="original"><p class="herosub">This site was made for Lucas and others like him — builders and backers. Follow the trail: the idea, the proof, the businesses, the edge — and the funding menu at the end. Each stop has its own page. Click through.</p></div><div data-level="gina" hidden=""><p class="herosub">This site is for Lucas and people like him — people who build things and people who put money into things. Follow the trail: the idea, the proof, the businesses, the edge — and how to back it at the end. Each stop has its own page. Click through.</p></div>
+<div data-level="original"><p class="herosub">Follow the trail: the idea, the proof, the businesses, the edge — and how to back it at the end. One page per stop.</p></div><div data-level="gina" hidden=""><p class="herosub">Follow the trail: the idea, the proof, the businesses, the edge — and how to back it at the end. One page per stop.</p></div>
 <div class="herometa">
 <span class="livebadge">● LIVE — updated as the work happens</span>
-<span class="v1badge">Last update: Nov 28, 2026</span>
-<span class="v1badge">Sanil Dale Tison — TAIG &amp; Associates</span>
 </div>
 <blockquote class="philosophy">
     "I will always have ideas — let's turn that into a product or money making thing."
@@ -173,213 +185,23 @@
 </header>
 <section id="menu">
 <h2>The <span>trail</span></h2>
-<div data-level="original"><p class="section-sub">Start at the top, click through. The trail is grouped into sets — each set is a summary, and each stop inside it is one page. Follow it and the book of information opens up, one page at a time. The funding menu is the last set, at the end.</p></div><div data-level="gina" hidden=""><p class="section-sub">Start at the top, click through. The trail is grouped into sets — each set is a summary, and each stop inside it is one page. Follow it and the whole picture opens up, one page at a time. How to back it is the last set, at the end.</p></div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 1 — the idea</p>
-<h3>The <span>Idea</span></h3>
-<p class="set-summary">The system everything runs on. One idea at the top — and the whole portfolio hangs off it.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 1 — the idea</p>
-<h3>The <span>Idea</span></h3>
-<p class="set-summary">The idea everything runs on. One idea at the top — and the whole portfolio hangs off it.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 1 — the idea</p>
-<h3>Nebula — <span>the idea</span></h3>
-<p>One system builds all of it. Nebula is an operating system for building software with AI — intent first, verified before execution, proof at every step. Start here: this is the idea everything else runs on.</p>
-<a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a> <a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 1 — the idea</p>
-<h3>Nebula — <span>the idea</span></h3>
-<p>One method builds all of it. Nebula is a step-by-step way of building software with AI — say what you want, check it, build it, prove it. Start here: this is the idea everything else runs on.</p>
-<a class="lane-link" href="/investor-portfolio/nebula/">Open the Nebula page →</a> <a class="lane-link" href="https://taigtsp.duckdns.org/way-i-use-ai/">Read the RFC →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 2 — the proof</p>
-<h3>The <span>Proof</span></h3>
-<p class="set-summary">Not slides about work — the work itself, running in public. See it before you believe it.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 2 — the proof</p>
-<h3>The <span>Proof</span></h3>
-<p class="set-summary">Not slides about work — the work itself, live and running in public. Look at it before you believe it.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 2 — the proof</p>
-<h3>The proof, <span>live now</span></h3>
-<p>Not slides about work — the work itself, running in public. The Shrimp read, the PSIS app, the DIME dashboard. See it before you believe it.</p>
-<a class="lane-link" href="/investor-portfolio/proof/">See the proof →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 2 — the proof</p>
-<h3>The proof, <span>live now</span></h3>
-<p>Not slides about work — the work itself, running in public. The Shrimp report, the PSIS app, the DIME dashboard. See it before you believe it.</p>
-<a class="lane-link" href="/investor-portfolio/proof/">See the proof →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 3 — the businesses</p>
-<h3>The <span>Businesses</span></h3>
-<p class="set-summary">Six businesses, one engine. The IT shop, the label, the marketing shop, the marketplace, the software company, and the next products — each with its own page and its own year-5 number.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 3 — the businesses</p>
-<h3>The <span>Businesses</span></h3>
-<p class="set-summary">Six businesses, one engine. The computer-help shop, the record label, the marketing shop, the marketplace, the software company, and the next products — each with its own page and its own year-5 number.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 3 — the steady business</p>
-<h3>TAIG ITS — <span>the IT shop</span></h3>
-<p>The steady business. Managed IT for small business — $343K in year 5, base case. $0 recurring yet; the first signed retainer is the win.</p>
-<a class="lane-link" href="/investor-portfolio/its/">Open the TAIG ITS page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 3 — the steady business</p>
-<h3>TAIG ITS — <span>the IT shop</span></h3>
-<p>The steady business. Computer help for small businesses — $343K in year 5, middle case. No money coming in every month yet; the first signed customer who pays every month is the win.</p>
-<a class="lane-link" href="/investor-portfolio/its/">Open the TAIG ITS page →</a>
-</div></div>
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 4 — the label</p>
-<h3>COTT — <span>Jay Garrett</span></h3>
-<p>The label. Jay Garrett's album is out — $10K in year 5, base case. The win: Jay charting, or the first music royalty.</p>
-<a class="lane-link" href="/investor-portfolio/cott/">Open the COTT page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 4 — the label</p>
-<h3>COTT — <span>Jay Garrett</span></h3>
-<p>The record label. Jay Garrett's album is out — $10K in year 5, middle case. The win: Jay on the charts, or the first music money.</p>
-<a class="lane-link" href="/investor-portfolio/cott/">Open the COTT page →</a>
-</div></div>
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 5 — the marketing shop</p>
-<h3>Promotions — <span>the marketing shop</span></h3>
-<p>The marketing shop. $120K in year 5, base case. The win: a client who paid and got a customer from the work.</p>
-<a class="lane-link" href="/investor-portfolio/promotions/">Open the Promotions page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 5 — the marketing shop</p>
-<h3>Promotions — <span>the marketing shop</span></h3>
-<p>The marketing shop. $120K in year 5, middle case. The win: a client who paid and got a customer from the work.</p>
-<a class="lane-link" href="/investor-portfolio/promotions/">Open the Promotions page →</a>
-</div></div>
-<div data-level="original"><div class="piece featured">
-<p class="kicker">Stop 6 — the marketplace</p>
-<h3>Giggit — <span>the marketplace</span></h3>
-<p>The marketplace. Headline lane — $411K in year 5, base case. Live MVP; the January 2027 test runs with Tee + Musty only, pretend money.</p>
-<a class="lane-link" href="https://taigtsp.duckdns.org/giggit/">Open the Giggit page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece featured">
-<p class="kicker">Stop 6 — the marketplace</p>
-<h3>Giggit — <span>the marketplace</span></h3>
-<p>The marketplace. Headline business — $411K in year 5, middle case. The app is live and working; the January 2027 test runs with Tee and Musty only, pretend money.</p>
-<a class="lane-link" href="https://taigtsp.duckdns.org/giggit/">Open the Giggit page →</a>
-</div></div>
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 7 — the software company</p>
-<h3>TAIG2K — <span>software company</span></h3>
-<p>TAIG2K as a software company. Two live products — Diamond IQ and Giggit, built and shipped by TAIG2K. $451K combined in year 5.</p>
-<a class="lane-link" href="/investor-portfolio/taig2k/">Open the TAIG2K page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 7 — the software company</p>
-<h3>TAIG2K — <span>software company</span></h3>
-<p>TAIG2K as a software company. Two live products — Diamond IQ and Giggit, built and shipped by TAIG2K. $451K added up in year 5.</p>
-<a class="lane-link" href="/investor-portfolio/taig2k/">Open the TAIG2K page →</a>
-</div></div>
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 8 — the next products</p>
-<h3>Other TAIG2K <span>products</span></h3>
-<p>The next products. DIME is a tracking model, not a money model yet — NFL 50–55–2, college 34–26–1. The win: a full season at 52.4%+ against the spread.</p>
-<a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 8 — the next products</p>
-<h3>Other TAIG2K <span>products</span></h3>
-<p>The next products. DIME is a way to track picks, not a way to make money yet — NFL 50–55–2, college 34–26–1. The win: a full season picking right 52.4% of the time or better.</p>
-<a class="lane-link" href="/investor-portfolio/other-products/">Open the products page →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 4 — the edge</p>
-<h3>The <span>Edge</span></h3>
-<p class="set-summary">What software gave up when it got easy — speed, offline, discipline, depth, ownership — and why bringing it back is the edge nobody else is selling.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 4 — the edge</p>
-<h3>The <span>Edge</span></h3>
-<p class="set-summary">What software gave up when it got easy — speed, working without the internet, doing it right the first time, depth, owning your own work — and why bringing it back is our edge.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 9 — the edge</p>
-<h3>Lost functionalities — <span>the edge</span></h3>
-<p>What we lost when software got easy — and why bringing it back is the edge. Speed, offline, discipline, depth, ownership: the old strengths the web gave up, rebuilt into Nebula.</p>
-<a class="lane-link" href="/investor-portfolio/lost-functionalities/">Open the Lost Functionalities page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 9 — the edge</p>
-<h3>Lost functionalities — <span>the edge</span></h3>
-<p>What we lost when software got easy — and why bringing it back is our edge. Speed, working without the internet, doing it right the first time, depth, owning your own work: the old strengths the web gave up, built back into Nebula.</p>
-<a class="lane-link" href="/investor-portfolio/lost-functionalities/">Open the Lost Functionalities page →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 5 — the opportunity</p>
-<h3>The <span>Opportunity</span></h3>
-<p class="set-summary">The Jacksonville stadium build. Small money now with potential to grow, off the build — vendor doors, JSEB, second-tier work. Not prime contracts, and not a pitch to the team.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 5 — the opportunity</p>
-<h3>The <span>Opportunity</span></h3>
-<p class="set-summary">The Jacksonville stadium build. Small money now with room to grow, off the build — getting in with the vendors, the city’s small-business program, second-level work. Not the big prime contracts, and not a pitch to the team.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 10 — the build</p>
-<h3>The stadium <span>build</span></h3>
-<p>The stadium build. Capitalizing on the Jacksonville build — vendor doors, JSEB, second-tier work. Small money now with potential to grow, not prime contracts.</p>
-<a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 10 — the build</p>
-<h3>The stadium <span>build</span></h3>
-<p>The stadium build. Making the most of the Jacksonville build — getting in with the vendors, the city's small-business program, second-level work. Small money now with room to grow, not the big prime contracts.</p>
-<a class="lane-link" href="/investor-portfolio/stadium/">Open the stadium page →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 6 — the whole</p>
-<h3>The <span>Whole</span></h3>
-<p class="set-summary">All of it, together. Every project in public, one Hive — back the Hive and you’re backing all of it at once.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 6 — the whole</p>
-<h3>The <span>Whole</span></h3>
-<p class="set-summary">All of it, together. Every project in public, one Hive — back the Hive and you’re backing all of it at once.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 11 — the whole</p>
-<h3>The Hive — <span>all of it, together</span></h3>
-<p>The whole — all of it, together. 123 PIOs, every project in public. Fund the Hive and you're backing all of it at once — $923K combined in year 5.</p>
-<a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 11 — the whole</p>
-<h3>The Hive — <span>all of it, together</span></h3>
-<p>The whole — all of it, together. 123 project ideas, every project in public. Back the Hive and you're backing all of it at once — $923K added up in year 5.</p>
-<a class="lane-link" href="https://taigtsp.duckdns.org/hive-portal/">Open the Hive →</a>
-</div></div>
-</div>
-</div>
-<div class="set">
-<div data-level="original"><p class="set-kicker">Set 7 — where it lands</p>
-<h3>Where It <span>Lands</span></h3>
-<p class="set-summary">Seven roads to July 2031, and the exact checkable state that counts as a win — for every project, and for the whole five-year goal.</p></div><div data-level="gina" hidden=""><p class="set-kicker">Set 7 — where it lands</p>
-<h3>Where It <span>Lands</span></h3>
-<p class="set-summary">Seven roads to July 2031, and the exact thing that counts as a win — for every project, and for the whole five-year goal.</p></div>
-<div class="menu-grid">
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 12 — where it lands</p>
-<h3>Five-year <span>destinations</span></h3>
-<p>Seven possible roads to July 2031. The slow-and-steady road lands at $318K and clears the $3,000-a-month profit goal — plan the household on this one.</p>
-<a class="lane-link" href="/investor-portfolio/destinations/">Open the destinations page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 12 — where it lands</p>
-<h3>Five-year <span>destinations</span></h3>
-<p>Seven possible roads to July 2031. The slow-and-steady road lands at $318K and clears the $3,000-a-month profit goal — plan the household on this one.</p>
-<a class="lane-link" href="/investor-portfolio/destinations/">Open the destinations page →</a>
-</div></div>
-<div data-level="original"><div class="piece">
-<p class="kicker">Stop 13 — what winning is</p>
-<h3>Win <span>conditions</span></h3>
-<p>The exact checkable state that counts as a win — for every project, and for the whole five-year goal. Each one provable with a document, a deposit, or a name.</p>
-<a class="lane-link" href="/investor-portfolio/win-conditions/">Open the win conditions page →</a>
-</div></div><div data-level="gina" hidden=""><div class="piece">
-<p class="kicker">Stop 13 — what winning is</p>
-<h3>Win <span>conditions</span></h3>
-<p>The exact thing that counts as a win — for every project, and for the whole five-year goal. Each one you can prove with a paper, a payment, or a name.</p>
-<a class="lane-link" href="/investor-portfolio/win-conditions/">Open the win conditions page →</a>
-</div></div>
-</div>
-</div>
+<div data-level="original"><p class="section-sub">Start at the top, click through. One line per stop — the page holds the rest.</p></div><div data-level="gina" hidden=""><p class="section-sub">Start at the top, click through. One line per stop — the page holds the rest.</p></div>
+<ol class="trail">
+<li data-level="original"><span class="num">1</span><div class="stop"><a href="/investor-portfolio/nebula/">Nebula — the idea</a><span class="tease">One system builds all of it. Nebula is the operating system for building software with AI.</span></div></li><li data-level="gina" hidden=""><span class="num">1</span><div class="stop"><a href="/investor-portfolio/nebula/">Nebula — the idea</a><span class="tease">One method builds all of it. Nebula is a step-by-step way of building software with AI.</span></div></li>
+<li data-level="original"><span class="num">2</span><div class="stop"><a href="/investor-portfolio/proof/">The proof, live now</a><span class="tease">Not slides about work — the work itself, running in public.</span></div></li><li data-level="gina" hidden=""><span class="num">2</span><div class="stop"><a href="/investor-portfolio/proof/">The proof, live now</a><span class="tease">Not slides about work — the work itself, live and running in public.</span></div></li>
+<li data-level="original"><span class="num">3</span><div class="stop"><a href="/investor-portfolio/its/">TAIG ITS — the IT shop</a><span class="tease">The steady business. $343K in year 5, base case.</span></div></li><li data-level="gina" hidden=""><span class="num">3</span><div class="stop"><a href="/investor-portfolio/its/">TAIG ITS — the IT shop</a><span class="tease">The steady business. $343K in year 5, middle case.</span></div></li>
+<li data-level="original"><span class="num">4</span><div class="stop"><a href="/investor-portfolio/cott/">COTT — Jay Garrett</a><span class="tease">The label. Jay's album is out — $10K in year 5, base case.</span></div></li><li data-level="gina" hidden=""><span class="num">4</span><div class="stop"><a href="/investor-portfolio/cott/">COTT — Jay Garrett</a><span class="tease">The record label. Jay's album is out — $10K in year 5, middle case.</span></div></li>
+<li data-level="original"><span class="num">5</span><div class="stop"><a href="/investor-portfolio/promotions/">Promotions — the marketing shop</a><span class="tease">The marketing shop. $120K in year 5, base case.</span></div></li><li data-level="gina" hidden=""><span class="num">5</span><div class="stop"><a href="/investor-portfolio/promotions/">Promotions — the marketing shop</a><span class="tease">The marketing shop. $120K in year 5, middle case.</span></div></li>
+<li data-level="original"><span class="num">6</span><div class="stop"><a href="https://taigtsp.duckdns.org/giggit/">Giggit — the marketplace</a><span class="tease">Headline lane — $411K in year 5, base case. Live MVP; January 2027 test, pretend money.</span></div></li><li data-level="gina" hidden=""><span class="num">6</span><div class="stop"><a href="https://taigtsp.duckdns.org/giggit/">Giggit — the marketplace</a><span class="tease">Headline business — $411K in year 5, middle case. Live and working; January 2027 test, pretend money.</span></div></li>
+<li data-level="original"><span class="num">7</span><div class="stop"><a href="/investor-portfolio/taig2k/">TAIG2K — software company</a><span class="tease">Two live products — Diamond IQ and Giggit. $451K combined in year 5.</span></div></li><li data-level="gina" hidden=""><span class="num">7</span><div class="stop"><a href="/investor-portfolio/taig2k/">TAIG2K — software company</a><span class="tease">Two live products — Diamond IQ and Giggit. $451K added up in year 5.</span></div></li>
+<li data-level="original"><span class="num">8</span><div class="stop"><a href="/investor-portfolio/other-products/">Other TAIG2K products</a><span class="tease">DIME is a tracking model, not a money model — NFL 50–55–2, college 34–26–1.</span></div></li><li data-level="gina" hidden=""><span class="num">8</span><div class="stop"><a href="/investor-portfolio/other-products/">Other TAIG2K products</a><span class="tease">DIME is a way to track picks, not a way to make money yet — NFL 50–55–2, college 34–26–1.</span></div></li>
+<li data-level="original"><span class="num">9</span><div class="stop"><a href="/investor-portfolio/publishing/">TAIG Publishing — the publishing company</a><span class="tease">Two lanes: a plainly-labeled Christian avenue, and the general lane led by The Headliner.</span></div></li><li data-level="gina" hidden=""><span class="num">9</span><div class="stop"><a href="/investor-portfolio/publishing/">TAIG Publishing — the publishing company</a><span class="tease">Two lanes: a Christian avenue that says so plainly, and the general lane led by The Headliner.</span></div></li>
+<li data-level="original"><span class="num">10</span><div class="stop"><a href="/investor-portfolio/lost-functionalities/">Lost functionalities — the edge</a><span class="tease">What software gave up when it got easy — and why bringing it back is the edge.</span></div></li><li data-level="gina" hidden=""><span class="num">10</span><div class="stop"><a href="/investor-portfolio/lost-functionalities/">Lost functionalities — the edge</a><span class="tease">What software gave up when it got easy — and why bringing it back is our edge.</span></div></li>
+<li data-level="original"><span class="num">11</span><div class="stop"><a href="/investor-portfolio/stadium/">The stadium build</a><span class="tease">Capitalizing on the Jacksonville build — vendor doors, JSEB, second-tier work. Small money now with potential to grow.</span></div></li><li data-level="gina" hidden=""><span class="num">11</span><div class="stop"><a href="/investor-portfolio/stadium/">The stadium build</a><span class="tease">Making the most of the Jacksonville build — vendors, the city's small-business program, second-level work. Small money now with room to grow.</span></div></li>
+<li data-level="original"><span class="num">12</span><div class="stop"><a href="https://taigtsp.duckdns.org/hive-portal/">The Hive — all of it, together</a><span class="tease">126 PIOs, every project in public. $923K combined in year 5.</span></div></li><li data-level="gina" hidden=""><span class="num">12</span><div class="stop"><a href="https://taigtsp.duckdns.org/hive-portal/">The Hive — all of it, together</a><span class="tease">126 project ideas, every project in public. $923K added up in year 5.</span></div></li>
+<li data-level="original"><span class="num">13</span><div class="stop"><a href="/investor-portfolio/destinations/">Five-year destinations</a><span class="tease">Seven roads to July 2031. Slow-and-steady lands at $318K and clears the $3,000-a-month profit goal.</span></div></li><li data-level="gina" hidden=""><span class="num">13</span><div class="stop"><a href="/investor-portfolio/destinations/">Five-year destinations</a><span class="tease">Seven roads to July 2031. The slow-and-steady road lands at $318K and clears the $3,000-a-month profit goal.</span></div></li>
+<li data-level="original"><span class="num">14</span><div class="stop"><a href="/investor-portfolio/win-conditions/">Win conditions</a><span class="tease">The exact checkable state that counts as a win — for every project, and for the whole goal.</span></div></li><li data-level="gina" hidden=""><span class="num">14</span><div class="stop"><a href="/investor-portfolio/win-conditions/">Win conditions</a><span class="tease">The exact thing that counts as a win — for every project, and for the whole goal.</span></div></li>
+</ol>
 </section>
 <section id="funding">
 <h2>The funding menu — <span>end of the trail</span></h2>
@@ -406,157 +228,26 @@
   </div></div>
 
 <div data-level="original"><p class="section-sub" style="margin-top:14px;">How the funding system works — the eight properties, in plain language: <a href="/investor-portfolio/funding-system/">Open the funding system page →</a></p></div><div data-level="gina" hidden=""><p class="section-sub" style="margin-top:14px;">How the funding system works — the eight questions, in plain words: <a href="/investor-portfolio/funding-system/">Open the funding system page →</a></p></div>
-<div data-level="original"><div class="card" style="margin-top:16px;">
-<p class="kicker">Funding-intent log</p>
-<h3>No entries <span>yet</span></h3>
-<p>This log starts empty, on purpose. How it works, in plain language:</p>
-<ul>
-<li><b>You pick.</b> Tell Tee which lane, package, Hive member, or bubble — by email or phone.</li>
-<li><b>Tee confirms.</b> He matches the pick to the work and agrees the amount and what it funds.</li>
-<li><b>Then it shows here.</b> Only after Tee approves it does an entry appear in this log.</li>
-</ul>
-<p>Nothing here auto-lists a funder or a commitment. No name and no number appears on this page until Tee puts it here.</p>
-</div></div><div data-level="gina" hidden=""><div class="card" style="margin-top:16px;">
-<p class="kicker">Funding log</p>
-<h3>No entries <span>yet</span></h3>
-<p>This log starts empty, on purpose. How it works, in plain words:</p>
-<ul>
-<li><b>You pick.</b> Tell Tee which business, bundle, Hive member, or idea — by email or phone.</li>
-<li><b>Tee says yes.</b> He matches the pick to the work and agrees the amount and what it pays for.</li>
-<li><b>Then it shows here.</b> Only after Tee approves it does an entry appear in this log.</li>
-</ul>
-<p>Nothing here lists a backer or a promise on its own. No name and no number appears on this page until Tee puts it here.</p>
-</div></div>
+<div data-level="original"><p class="section-sub">Funding-intent log: <b>no entries yet.</b> Tee approves every entry before it shows.</p></div><div data-level="gina" hidden=""><p class="section-sub">Funding log: <b>no entries yet.</b> Tee says yes to every entry before it shows.</p></div>
 
 </section>
 
 <section id="updates">
 <h2>Latest <span>updates</span></h2>
-<div data-level="original"><p class="section-sub">Newest first. This is the log — watch it move.</p></div><div data-level="gina" hidden=""><p class="section-sub">Newest first. This is the log — watch it move.</p></div>
-<!-- ADD NEW UPDATES AT THE TOP OF THIS LIST, newest first. One <li> per update: date, title, one or two short paragraphs. -->
+<div data-level="original"><p class="section-sub">Newest first. One line each — the log, not the book.</p></div><div data-level="gina" hidden=""><p class="section-sub">Newest first. One line each — the log, not the book.</p></div>
 <ul class="updates">
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The trail is grouped into sets</h3>
-<p>The 13 stops are now grouped into sets — the idea, the proof, the businesses, the edge, the opportunity, the whole, where it lands — and the ask at the end. The home page stays a summary: each set is a heading and a one-line summary, and each stop inside it is one page. Even a set with one stop in it gets the full summary wrapper, so more stops can join that set later.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The trail is grouped into sets</h3>
-<p>The 13 stops are now grouped into sets — the idea, the proof, the businesses, the edge, the opportunity, the whole, where it lands — and how to back it at the end. The home page stays a summary: each set is a heading and a one-line summary, and each stop inside it is one page. Even a set with one stop in it gets the full summary wrapper, so more stops can join that set later.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The hub is now a teaser trail</h3>
-<p>This page used to carry the whole book up front — too much at once. Now it's a trail: short hooks, one page per stop, back button and all. The destinations, win conditions, proof, and funding system each have their own page, and there's a new one: Lost Functionalities — what software gave up when it got easy, and why bringing it back is the edge.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The hub is now a teaser trail</h3>
-<p>This page used to carry the whole book up front — too much at once. Now it's a trail: short hooks, one page per stop, back button and all. The destinations, win conditions, proof, and funding system each have their own page, and there's a new one: Lost Functionalities — what software gave up when it got easy, and why bringing it back is our edge.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Now the Investor Portfolio</h3>
-<p>This page is now the Investor Portfolio — the website for Lucas and others like him, builders and backers. Same content, new name, new address: /investor-portfolio/. The old /funding/ address still works — it redirects here. Every lane now has its own page, linked from the menu below, and the funding menu is now written up as a system, with a funding-intent log that starts empty.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Now the Investor Portfolio</h3>
-<p>This page is now the Investor Portfolio — the website for Lucas and people like him, builders and backers. Same content, new name, new address: /investor-portfolio/. The old /funding/ address still works — it sends you here. Every business now has its own page, linked from the list below, and the funding list is now written up as a system, with a funding log that starts empty.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The stadium build joins the lanes</h3>
-<p>The Jacksonville stadium build is now a lane: capitalizing on the build — vendor doors, JSEB, second-tier work off the Jacksonville build. Small money now with potential to grow, not prime contracts or big-ticket bids. The stadium timelapse app is the proof. All active Jaguars pitches stay on hold — this is the build, not a pitch.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The stadium build joins the lanes</h3>
-<p>The Jacksonville stadium build is now a business on the list: making the most of the build — getting in with the vendors, the city's small-business program, second-level work off the Jacksonville build. Small money now with room to grow, not the big prime contracts. The stadium time-lapse app is the proof. All Jaguars pitches stay on hold — this is the build, not a pitch.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Notebook spec: for Lucas and others like him</h3>
-<p>Straight from Tee's notebook: this site is for Lucas and others like him — builders and backers — to show them our vision. The eight things on it: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC. The funding menu now has five ways in: fund all, fund some, fund a package, fund a Hive member, fund a bubble. And the motto is on the page: "I will always have ideas — let's turn that into a product or money making thing."</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Notebook spec: for Lucas and others like him</h3>
-<p>Straight from Tee's notebook: this site is for Lucas and people like him — builders and backers — to show them what we're building. The eight things on it: TAIG ITS, The Hive, COTT, Giggit, other TAIG2K products, TAIG2K as a software company, Nebula OS, the RFC. The funding list now has five ways in: back it all, back some, back a bundle, back a Hive member, back a bubble. And the motto is on the page: "I will always have ideas — let's turn that into a product or money making thing."</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The whole idea, on one page</h3>
-<p>Nebula is now the umbrella at the top, the fundable pieces are a pick-and-choose menu, and the first-dibs term is on the page. Giggit is the headline lane. This page is the whole — the individual pages stay as they are and get updated on their own.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>The whole idea, on one page</h3>
-<p>Nebula is now the umbrella at the top, the pieces you can back are a pick-and-choose list, and the first-dibs rule is on the page. Giggit is the headline business. This page is the whole — the single pages stay as they are and get updated on their own.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>This page went live</h3>
-<p>The funding proposals now live here, not in a deck. Jason Engelhardt (Silicon Beach) and Lucas Wyman (Duval Software) get this URL. The log below is where the work shows up from here on.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>This page went live</h3>
-<p>The funding ideas now live here, not in a slide deck. Jason Engelhardt (Silicon Beach) and Lucas Wyman (Duval Software) get this link. The log below is where the work shows up from here on.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Five-year destinations published</h3>
-<p>Seven possible destinations to July 2031, built from real businesses that walked the same paths — small MSPs, sports software, indie labels, local agencies, gig marketplaces. The slow-and-steady road lands at $318K in year 5 and clears the $3,000-a-month profit goal. The MSP-led road lands at $343K. Full projections with sources: <a href="projections-5-year.pdf">Five-Year Destinations — Projections to July 2031 (PDF)</a>.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Five-year destinations published</h3>
-<p>Seven possible destinations to July 2031, built from real businesses that walked the same paths — small computer-help shops, sports software, small record labels, local marketing shops, gig marketplaces. The slow-and-steady road lands at $318K in year 5 and clears the $3,000-a-month profit goal. The MSP-led road lands at $343K. Full projections with sources: <a href="projections-5-year.pdf">Five-Year Destinations — Projections to July 2031 (PDF)</a>.</p>
-</div>
-</li></div>
-<div data-level="original"><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Win conditions set</h3>
-<p>Before starting anything, know what winning is. The exact checkable state that counts as a win is now set for every project — and for the overall five-year goal. They are listed below, each one provable with a document, a deposit, or a name.</p>
-</div>
-</li></div><div data-level="gina" hidden=""><li>
-<time>Nov 28, 2026</time>
-<div>
-<h3>Win conditions set</h3>
-<p>Before starting anything, know what winning looks like. The exact thing that counts as a win is now set for every project — and for the whole five-year goal. They are listed below, each one you can prove with a paper, a payment, or a name.</p>
-</div>
-</li></div>
+<li data-level="original"><time>Nov 29, 2026</time><div><h3>Simpler hub, new lane</h3></div></li><li data-level="gina" hidden=""><time>Nov 29, 2026</time><div><h3>Simpler hub, new lane</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>The trail is grouped into sets</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>The trail is grouped into sets</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>The hub is now a teaser trail</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>The hub is now a teaser trail</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>Now the Investor Portfolio</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>Now the Investor Portfolio</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>The stadium build joins the lanes</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>The stadium build joins the lanes</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>Notebook spec: for Lucas and others like him</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>Notebook spec: for Lucas and others like him</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>The whole idea, on one page</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>The whole idea, on one page</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>This page went live</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>This page went live</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>Five-year destinations published</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>Five-year destinations published</h3></div></li>
+<li data-level="original"><time>Nov 28, 2026</time><div><h3>Win conditions set</h3></div></li><li data-level="gina" hidden=""><time>Nov 28, 2026</time><div><h3>Win conditions set</h3></div></li>
 </ul>
 </section>
-
-
-
 
 <section id="ask">
 <h2>The ask: <span>20 minutes</span></h2>
@@ -565,23 +256,23 @@
 <div data-level="original"><div class="door">
 <p class="who">Jason Engelhardt — Silicon Beach</p>
 <h3>Invest</h3>
-<p>The money case. The label + the trajectory. The projections answer your bar — "the business must make money" — head-on: the slow-and-steady road clears the $3,000-a-month profit goal by year 5, and the MSP-led road clears it sooner, on comps from real shops doing the same work.</p>
+<p>The money case. Slow-and-steady clears the $3,000-a-month profit goal by year 5.</p>
 <p><b>Open item, said plainly:</b> you asked to see Jay Garrett perform solo before any investment. That hasn't happened yet. When it does, it goes at the top of the log on this page.</p>
 </div></div><div data-level="gina" hidden=""><div class="door">
 <p class="who">Jason Engelhardt — Silicon Beach</p>
 <h3>Invest</h3>
-<p>The money case. The label and the road ahead. The projections answer your bar — "the business must make money" — head-on: the slow-and-steady road clears the $3,000-a-month profit goal by year 5, and the computer-help-shop road clears it sooner, based on real shops doing the same work.</p>
+<p>The money case. The slow-and-steady road clears the $3,000-a-month profit goal by year 5.</p>
 <p><b>Open item, said plainly:</b> you asked to see Jay Garrett play solo before any money goes in. That hasn't happened yet. When it does, it goes at the top of the list on this page.</p>
 </div></div>
 <div data-level="original"><div class="door">
 <p class="who">Lucas Wyman — Duval Software</p>
 <h3>Build / work with</h3>
-<p>The operator door. This is not an investment ask. It's the work: Duval contracts, the fellowship, earning a spot on the team. What to look at is above — the ITS playbook, the live apps, the portfolio — and the trajectory this page tracks.</p>
+<p>The operator door. Duval contracts, the fellowship, earning a spot on the team.</p>
 <p><b>What I'm asking:</b> 20 minutes on the work, and your read on the weakest link in it.</p>
 </div></div><div data-level="gina" hidden=""><div class="door">
 <p class="who">Lucas Wyman — Duval Software</p>
 <h3>Build / work with</h3>
-<p>The work door. This is not a money ask. It's the work: Duval contracts, the fellowship, earning a spot on the team. What to look at is above — the ITS playbook, the live apps, the portfolio — and the road ahead this page tracks.</p>
+<p>The work door. Duval contracts, the fellowship, earning a spot on the team.</p>
 <p><b>What I'm asking:</b> 20 minutes on the work, and your read on the weakest link in it.</p>
 </div></div>
 </div>
