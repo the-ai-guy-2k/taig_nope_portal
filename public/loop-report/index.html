@@ -300,6 +300,18 @@
           </div>
         </div>
 
+        <h2 class="section-title">November 2026 — monthly summary</h2>
+        <p class="section-note">The month as a whole. Tracking began Nov 15, so November covers Nov 15–30: the totals are the sixteen daily rows added up, computed from the same dated event log as everything else on this page. December is not in this section — the Dec 1 George email close (Open 147, Close 16) is December's.</p>
+        <div class="totals" id="monthTotals"></div>
+        <div class="recon" id="monthRecon" style="margin-bottom:14px;"></div>
+        <div class="charts" style="grid-template-columns: 1fr;">
+          <div class="panel">
+            <h3>November, day by day</h3>
+            <p class="sub">The same rows as the history below, November only. Flow columns carry the bucket split (ITS · TAIG2K · Hive); Opened is net — gross openings minus the ones closed the same day. State columns are end-of-day levels. Nov 26–30 had no movements; the state carried.</p>
+            <table class="hist" id="monthTable" aria-label="November 2026 daily loop record"></table>
+          </div>
+        </div>
+
         <h2 class="section-title">History — day by day</h2>
         <p class="section-note">Two kinds of numbers. <strong>Flow</strong> — opened, closed, created + closed — is counted per day and resets to zero every morning; that is the trend line. <strong>State</strong> — open, untouched, close to closing — carries over; each day's row records where the levels stood at the end of that day, and the day-to-day movement of the levels is the other half of the trend. The Nov 15 row is day one: the baseline snapshot day.</p>
         <div class="charts" style="grid-template-columns: 1fr;">
@@ -1422,6 +1434,69 @@
         document.getElementById("histTable").innerHTML = t;
       }
 
+      // ---- November 2026 monthly summary (Nov 15–30, the tracked period) ----
+      // Everything here is summed or read off the same log-derived
+      // HISTORY rows the history view renders, so the month can never
+      // disagree with the day-by-day record.
+      function renderMonth() {
+        var M0 = "2026-11-15", M1 = "2026-11-30";
+        var rows = HISTORY.filter(function (h) { return h.date >= M0 && h.date <= M1; });
+        function sumFlow(key) {
+          var r = { its: 0, taig2k: 0, hive: 0, total: 0 };
+          rows.forEach(function (h) {
+            BUCKETS.forEach(function (b) { r[b.id] += h.flow[key][b.id]; });
+            r.total += h.flow[key].total;
+          });
+          return r;
+        }
+        var gross = sumFlow("gross"), net = sumFlow("net"), closedM = sumFlow("closed"), ccM = sumFlow("cc");
+        var endState = rows[rows.length - 1].state;
+        var first = rows[0];
+        var closedEarlier = closedM.total - ccM.total;
+        // Start of Nov 15, on the same flow basis as the daily rows:
+        // Nov 15's end-of-day Open, minus that day's net openings, plus
+        // that day's closes of loops that had opened earlier.
+        var startOpen = first.state.open - first.flow.net.total + (first.flow.closed.total - first.flow.cc.total);
+        var droppedM = countWhere(function (e) { return e.dropped && e.dropped >= M0 && e.dropped <= M1; });
+        var stillOpen = countWhere(function (e) { return e.o && e.o >= M0 && e.o <= M1 && e.c !== e.o && openAt(e, M1); });
+
+        function cell(big, label, eq) {
+          return '<div class="total-cell"><div class="tbig num">' + big + '</div><div class="tlab">' + label + '</div><div class="teq num">' + eq + "</div></div>";
+        }
+        document.getElementById("monthTotals").innerHTML =
+          cell(net.total, "Opened (net)", splitLine(net))
+          + cell(closedM.total, "Closed", splitLine(closedM))
+          + cell(ccM.total, "Created + closed", splitLine(ccM))
+          + cell(gross.total, "Gross openings", "Net " + net.total + " + created + closed " + ccM.total)
+          + cell(droppedM.total, "Dropped", "Rick reply (TAIG2K), Nov 24 — a removal, not a close")
+          + cell(startOpen, "Open — start of Nov 15", "Before the month's first movements")
+          + cell(endState.open, "Open — end of Nov 30", "Net +" + (endState.open - startOpen) + " across the month")
+          + cell(endState.close.total, "Close to closing — Nov 30", splitLine(endState.close))
+          + cell(endState.untouched.total, "Untouched — Nov 30", splitLine(endState.untouched));
+
+        document.getElementById("monthRecon").innerHTML =
+          "<p><strong>The month reconciles:</strong> <span class=\"eq\">Open " + endState.open + "</span> = " + startOpen + " open at the start of Nov 15 + " + net.total + " opened (net) − " + closedEarlier + " closed that had opened before November − " + droppedM.total + " dropped. The " + closedEarlier + " are the three baseline loops closed on Nov 15 (Clerge tree-cutting draft, Veteran fair reminder, ISRC verified) and the Atlantic 2nd interview, closed Nov 18. The drop is the Rick reply loop (TAIG2K), removed Nov 24 on Tee's word.</p>"
+          + "<p>Of the " + net.total + " net openings, <span class=\"eq\">" + stillOpen.total + " are still open</span> at Nov 30 (" + splitLine(stillOpen) + "). The two that are not: the Rick reply (dropped, above) and the Josh plan PDF — created Nov 15 and parked the same day; it counts in Nov 15's Opened and nowhere else.</p>"
+          + "<p><strong>The baseline snapshot is a mid-day point, not the start of the month:</strong> the Nov 15 snapshot showed Open 60 — " + startOpen + " + 21 opened − 3 closed at the moment it was taken that evening. Nov 15 finished at Open " + first.state.open + ".</p>";
+
+        var t = '<thead><tr><th>Date</th><th>Opened (net)</th><th>Closed</th><th>Created + closed</th><th>Gross openings</th><th>Open — end of day</th><th>Close to closing — EOD</th><th>Untouched — EOD</th></tr></thead><tbody>';
+        rows.forEach(function (h) {
+          var f = h.flow, s = h.state;
+          t += "<tr>"
+            + '<td class="hcell-date" data-label="Date"><span class="hdate">' + fmtDay(h.date, { weekday: "short", month: "short", day: "numeric" }) + '</span><span class="hsplit">' + fmtDay(h.date, { year: "numeric" }) + "</span></td>"
+            + '<td data-label="Opened (net)"><span class="hnum num">' + f.net.total + '</span><span class="hsplit num">' + splitLine(f.net) + "</span></td>"
+            + '<td data-label="Closed"><span class="hnum num">' + f.closed.total + '</span><span class="hsplit num">' + splitLine(f.closed) + "</span></td>"
+            + '<td data-label="Created + closed"><span class="hnum num">' + f.cc.total + '</span><span class="hsplit num">' + splitLine(f.cc) + "</span></td>"
+            + '<td data-label="Gross openings"><span class="hnum num">' + f.gross.total + '</span><span class="hsplit num">' + splitLine(f.gross) + "</span></td>"
+            + '<td data-label="Open — end of day"><span class="hnum num">' + s.open + '</span><span class="hsplit num">Untouched ' + s.untouched.total + " · Close " + s.close.total + " · Touched " + s.tnc + "</span></td>"
+            + '<td data-label="Close to closing — EOD"><span class="hnum num">' + s.close.total + '</span><span class="hsplit num">' + splitLine(s.close) + "</span></td>"
+            + '<td data-label="Untouched — EOD"><span class="hnum num">' + s.untouched.total + '</span><span class="hsplit num">' + splitLine(s.untouched) + "</span></td>"
+            + "</tr>";
+        });
+        t += "</tbody>";
+        document.getElementById("monthTable").innerHTML = t;
+      }
+
       // ---- Item lists (today's groups) ----
       function renderLists() {
         var html = "";
@@ -1497,6 +1572,7 @@
       });
 
       renderCards();
+      renderMonth();
       renderHistory();
       renderPrint();
       applyFilter();
