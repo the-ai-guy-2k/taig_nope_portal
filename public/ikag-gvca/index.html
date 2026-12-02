@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GVCA — I Know A Guy (Test Build for the QEN/ACI Method)</title>
+<style>
+  :root { --navy:#182941; --gold:#CDA140; --body:#1a1a1a; --muted:#555; --line:#e3e3e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--body); background:#fff; line-height:1.55; }
+  .wrap { max-width:760px; margin:0 auto; padding:28px 20px 48px; }
+  header { border-bottom:3px solid var(--gold); padding-bottom:14px; margin-bottom:20px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#fff; background:var(--navy); border-radius:4px; padding:4px 10px; margin-bottom:10px; }
+  h1 { color:var(--navy); font-size:26px; line-height:1.25; margin:0 0 6px; }
+  .status { color:var(--muted); font-style:italic; font-size:14px; margin:0; }
+  h2 { color:var(--navy); font-size:19px; margin:28px 0 8px; }
+  p, li { font-size:16px; }
+  ul, ol { padding-left:22px; margin:8px 0; }
+  li { margin-bottom:6px; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px; background:#f2f2f2; padding:1px 5px; border-radius:3px; }
+  .rule { background:#f7f3e8; border-left:4px solid var(--gold); padding:12px 16px; border-radius:0 6px 6px 0; margin:20px 0; }
+  .rule p { margin:0; }
+  footer { border-top:1px solid var(--line); margin-top:32px; padding-top:14px; color:var(--muted); font-size:13px; font-style:italic; }
+  @media (max-width:560px) { h1 { font-size:22px; } p, li { font-size:15px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">GVCA &bull; QEN Reference</span>
+  <h1>GVCA &mdash; I Know A Guy (Test Build for the QEN/ACI Method)</h1>
+  <p class="status"><strong>Status: DRAFT v1 &mdash; Dec 2, 2026. One build, one reference.</strong><br>
+  The QEN references THIS artifact for every ACI of this build. If the intent changes, Tee updates this GVCA first &mdash; the QEN never invents intent.</p>
+</header>
+
+<h2>Intent (Tee&rsquo;s words)</h2>
+<ul>
+  <li>I Know A Guy runs the <strong>same engine/process as Giggit</strong> (US market version of it).</li>
+  <li><strong>Web version of the app</strong>, with a proper sign-up page &mdash; sign-up for the guys (workers) AND sign-up for the clients.</li>
+  <li>The logic behind it, including a <strong>simulated payment system</strong> &mdash; a script that acts like an actual credit card/payment system with real payment logic, for testing (pretend money, realistic behavior).</li>
+  <li><strong>Look: NOT cheesy like the Giggit test version</strong> &mdash; must look like a real downloaded app, GoferHandy standard (Uber-grade bar).</li>
+  <li><strong>Purpose of THIS build:</strong> prove the QEN/ACI method &mdash; output quality close to the GPT copy-paste method, measured (credits + quality).</li>
+</ul>
+
+<h2>Scope (in)</h2>
+<ol>
+  <li><strong>Lane: mobile car detailing</strong> (Tim&rsquo;s pick &mdash; Tee to confirm).</li>
+  <li><strong>Sign-up front door:</strong> proper sign-up page, two roles &mdash; guys (workers) and clients. Fix Round 1 pattern: first/last name, email, phone, password + confirm; DOB/address optional, never blocking; role step second. Test password <code>1234</code> for every test account.</li>
+  <li><strong>Client flow:</strong> post a detailing job (car, location, when) &rarr; job listed.</li>
+  <li><strong>Worker flow:</strong> see open jobs &rarr; pick one up &rarr; mark done.</li>
+  <li><strong>Client confirms</strong> completion.</li>
+  <li><strong>Simulated payment system:</strong> script acting like a real credit-card/payment system with real payment logic &mdash; authorize/hold at accept, release at confirm (escrow simulation). Pretend money, realistic behavior. No real money, no real card processing.</li>
+  <li><strong>Ratings</strong> after completion (one rating, simple) + <strong>minimal admin view</strong> (list jobs + users).</li>
+  <li><strong>One JSON data store, one engine file</strong> (Giggit pattern: single store file).</li>
+  <li><strong>ACI audit trail:</strong> repo carries <code>aci-history/</code> &mdash; every ACI saved (<code>aci-001.md</code> + response + verify). Rule: one ACI, one response; no ACI, no response.</li>
+  <li><strong>Deploy:</strong> DevOps pipeline (branch &rarr; PR &rarr; CI &rarr; staging &rarr; live) and pushed to Replit. Live home: Replit; staging first.</li>
+</ol>
+
+<h2>Out of scope (not in this build)</h2>
+<ul>
+  <li>Other lanes (mechanic, moving, paving, etc.) &mdash; one lane only.</li>
+  <li>Real money / real card processing / real escrow holder.</li>
+  <li>SMS provider / phone verification (test accounts only).</li>
+  <li>Dispute system (D7) &mdash; Giggit&rsquo;s remains the reference; not rebuilt here.</li>
+  <li>Native mobile app (web version only).</li>
+  <li>Full admin dashboard / operational reports (minimal admin view only).</li>
+</ul>
+
+<h2>Verify steps (each ACI verified before the next moves)</h2>
+<ul>
+  <li>Each ACI has its own verify step (file exists, flow works, page loads).</li>
+  <li><strong>End-to-end:</strong> a test client signs up &rarr; posts a detailing job &rarr; a test worker signs up &rarr; picks it up &rarr; marks done &rarr; client confirms &rarr; payment script shows hold then release &rarr; rating recorded. All on the live Replit URL.</li>
+  <li><strong>Look check (Operator eyeball):</strong> sign-up page and app look like a real downloaded app (GoferHandy standard), not a test demo. Uber-grade bar.</li>
+  <li><strong>Audit check:</strong> <code>aci-history/</code> contains one ACI file per ACI, each with its response + verify file, in order. No work without an ACI file.</li>
+  <li><strong>Credits:</strong> record credits used for the ACI build (measure vs single-pass).</li>
+</ul>
+
+<h2>ACI plan (estimate ~8 &mdash; the QEN finalizes the list from this GVCA)</h2>
+<ul>
+  <li>ACI-001: setup + data store + repo + <code>aci-history/</code></li>
+  <li>ACI-002: sign-up front door (guys + clients, roles)</li>
+  <li>ACI-003: client posts a job</li>
+  <li>ACI-004: worker browses + picks up</li>
+  <li>ACI-005: complete + client confirm</li>
+  <li>ACI-006: simulated payment (hold + release)</li>
+  <li>ACI-007: ratings + minimal admin view</li>
+  <li>ACI-008: tests + pipeline + Replit deploy</li>
+</ul>
+
+<div class="rule">
+  <h2 style="margin-top:0">Reference rule</h2>
+  <p>One build, one reference. The QEN uses THIS GVCA for every ACI of this build.</p>
+</div>
+
+<footer>
+  Source: Tee&rsquo;s intent, Dec 2, 2026 (main chat). Lane = Tim&rsquo;s pick, Tee to confirm. Build status: ON HOLD &mdash; GVCA written, build not run.
+</footer>
+</div>
+</body>
+</html>
