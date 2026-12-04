@@ -151,6 +151,33 @@
       .donut-legend .dl-row .pct { color: var(--ink-3); font-size: 13px; width: 44px; text-align: right; }
       .donut-note { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 0; }
 
+      /* ---------- November visuals (flow / timeline / bucket bars) ---------- */
+      .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 8px 0 14px; }
+      .flow-step { flex: 1 1 118px; background: var(--surface-2); border-radius: 8px; padding: 14px 12px; text-align: center; }
+      .flow-num { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+      .flow-lab { font-size: 13.5px; font-weight: 600; color: var(--ink-2); margin-top: 7px; }
+      .flow-arrow { font-size: 26px; font-weight: 700; color: var(--ink-3); flex: none; line-height: 1; }
+      .flow-cap { font-size: 14.5px; color: var(--ink-2); margin: 0; max-width: 74ch; }
+      @media (max-width: 560px) {
+        .flow { flex-direction: column; align-items: stretch; }
+        .flow-arrow { align-self: center; transform: rotate(90deg); }
+      }
+
+      .xy-wrap { max-width: 680px; margin: 0 auto; }
+      .xy-svg { width: 100%; height: auto; display: block; }
+      .xy-grid { stroke: var(--line); stroke-width: 1; }
+      .xy-axis { stroke: var(--ink-3); stroke-width: 1.5; }
+      .xy-line { fill: none; stroke: var(--its); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+      .xy-dot { fill: var(--its); }
+      .xy-lab { font-size: 14px; fill: var(--ink-2); }
+      .xy-val { font-size: 16px; font-weight: 700; fill: var(--ink); }
+
+      .bb-group { margin-bottom: 18px; }
+      .bb-group:last-child { margin-bottom: 2px; }
+      .bb-name { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+      .bb-row { margin-bottom: 7px; }
+      .bb-row .bar-track { height: 26px; }
+
       /* ---------- history / trends ---------- */
       .trend-day { margin-bottom: 18px; }
       .trend-day:last-child { margin-bottom: 2px; }
@@ -304,6 +331,28 @@
         <p class="section-note">The month as a whole. Tracking began Nov 15, so November covers Nov 15–30: the totals are the sixteen daily rows added up, computed from the same dated event log as everything else on this page. December is not in this section — the Dec 1 George email close (Open 147, Close 16) is December's.</p>
         <div class="totals" id="monthTotals"></div>
         <div class="recon" id="monthRecon" style="margin-bottom:14px;"></div>
+        <div class="charts" style="grid-template-columns: 1fr; margin-bottom:14px;">
+          <div class="panel">
+            <h3>The month in one line</h3>
+            <p class="sub">November as one flow, left to right: where Open started, what opened, what closed, where Open ended.</p>
+            <div class="flow" id="monthFlow"></div>
+            <p class="flow-cap">The 43 created + closed opened and closed inside the month, so they net to zero on Open — they sit inside the −47 closed. The full count: <span class="num">42 + 111 − 4 (closed that had opened before November) − 1 (dropped) = 148</span>.</p>
+          </div>
+          <div class="panel">
+            <h3>Open loops, day by day</h3>
+            <p class="sub">Open count at the end of each day, Nov 15–30. One line, one metric.</p>
+            <div class="xy-wrap" id="monthTimeline"></div>
+          </div>
+          <div class="panel">
+            <h3>Opened vs. closed, by bucket</h3>
+            <p class="sub">November totals per bucket. The Hive's bars lean open — 56 opened against 18 closed; TAIG2K's lean closed — 34 opened against 24 closed, the closest of the three.</p>
+            <div class="legend">
+              <span><span class="dot" style="background:var(--its)"></span>Opened</span>
+              <span><span class="dot" style="background:var(--hive)"></span>Closed</span>
+            </div>
+            <div id="monthBuckets"></div>
+          </div>
+        </div>
         <div class="charts" style="grid-template-columns: 1fr;">
           <div class="panel">
             <h3>November, day by day</h3>
@@ -1478,6 +1527,70 @@
           "<p><strong>The month reconciles:</strong> <span class=\"eq\">Open " + endState.open + "</span> = " + startOpen + " open at the start of Nov 15 + " + net.total + " opened (net) − " + closedEarlier + " closed that had opened before November − " + droppedM.total + " dropped. The " + closedEarlier + " are the three baseline loops closed on Nov 15 (Clerge tree-cutting draft, Veteran fair reminder, ISRC verified) and the Atlantic 2nd interview, closed Nov 18. The drop is the Rick reply loop (TAIG2K), removed Nov 24 on Tee's word.</p>"
           + "<p>Of the " + net.total + " net openings, <span class=\"eq\">" + stillOpen.total + " are still open</span> at Nov 30 (" + splitLine(stillOpen) + "). The two that are not: the Rick reply (dropped, above) and the Josh plan PDF — created Nov 15 and parked the same day; it counts in Nov 15's Opened and nowhere else.</p>"
           + "<p><strong>The baseline snapshot is a mid-day point, not the start of the month:</strong> the Nov 15 snapshot showed Open 60 — " + startOpen + " + 21 opened − 3 closed at the moment it was taken that evening. Nov 15 finished at Open " + first.state.open + ".</p>";
+
+        // ---- Visual 1: the month as one flow, left to right ----
+        function flowStep(n, label) {
+          return '<div class="flow-step"><div class="flow-num num">' + n + '</div><div class="flow-lab">' + label + "</div></div>";
+        }
+        function flowArrow() { return '<div class="flow-arrow" aria-hidden="true">→</div>'; }
+        document.getElementById("monthFlow").innerHTML =
+          flowStep(startOpen, "Open — start of Nov 15")
+          + flowArrow()
+          + flowStep("+" + net.total, "Opened in November")
+          + flowArrow()
+          + flowStep("−" + closedM.total, "Closed in November")
+          + flowArrow()
+          + flowStep(endState.open, "Open — end of Nov 30");
+
+        // ---- Visual 2: open count at end of each day, Nov 15–30 ----
+        // One X–Y line: plain axes, light gridlines, one metric.
+        (function () {
+          var pts = rows.map(function (h) { return h.state.open; });
+          var W = 400, H = 280, L = 46, R = 14, T = 16, B = 36;
+          var pw = W - L - R, ph = H - T - B, ymax = 160;
+          function X(i) { return L + (pts.length > 1 ? (i / (pts.length - 1)) * pw : pw / 2); }
+          function Y(v) { return T + ph - (v / ymax) * ph; }
+          var s = "";
+          [0, 40, 80, 120, 160].forEach(function (v) {
+            s += '<line x1="' + L + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(v).toFixed(1) + '" class="xy-grid"></line>';
+            s += '<text x="' + (L - 8) + '" y="' + (Y(v) + 5).toFixed(1) + '" text-anchor="end" class="xy-lab num">' + v + "</text>";
+          });
+          s += '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (T + ph) + '" class="xy-axis"></line>';
+          s += '<line x1="' + L + '" y1="' + (T + ph) + '" x2="' + (W - R) + '" y2="' + (T + ph) + '" class="xy-axis"></line>';
+          rows.forEach(function (h, i) {
+            var d = parseInt(h.date.slice(8, 10), 10);
+            if ((d - 15) % 3 === 0) {
+              s += '<text x="' + X(i).toFixed(1) + '" y="' + (T + ph + 24) + '" text-anchor="middle" class="xy-lab num">Nov ' + d + "</text>";
+            }
+          });
+          var line = pts.map(function (v, i) { return X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
+          s += '<polyline points="' + line + '" class="xy-line"></polyline>';
+          pts.forEach(function (v, i) {
+            s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.2" class="xy-dot"></circle>';
+          });
+          s += '<text x="' + X(0).toFixed(1) + '" y="' + (Y(pts[0]) - 10).toFixed(1) + '" text-anchor="middle" class="xy-val num">' + pts[0] + "</text>";
+          s += '<text x="' + X(pts.length - 1).toFixed(1) + '" y="' + (Y(pts[pts.length - 1]) - 10).toFixed(1) + '" text-anchor="middle" class="xy-val num">' + pts[pts.length - 1] + "</text>";
+          document.getElementById("monthTimeline").innerHTML =
+            '<svg class="xy-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Line chart of open loops at the end of each day, November 15 to 30, rising from 81 to 148">' + s + "</svg>";
+        })();
+
+        // ---- Visual 3: opened vs. closed, side by side per bucket ----
+        (function () {
+          var bmax = 0;
+          BUCKETS.forEach(function (b) { bmax = Math.max(bmax, net[b.id], closedM[b.id]); });
+          function pair(label, n, cls) {
+            var w = bmax ? (n / bmax) * 100 : 0;
+            return '<div class="bar-row bb-row"><div class="gname">' + label + '</div><div class="bar-track"><div class="seg ' + cls + '" style="width:' + w.toFixed(2) + '%"></div></div><div class="gtotal num">' + n + "</div></div>";
+          }
+          var bh = "";
+          BUCKETS.forEach(function (b) {
+            bh += '<div class="bb-group"><div class="bb-name"><span class="dot dot-' + b.id + '"></span>' + esc(b.name) + "</div>"
+              + pair("Opened", net[b.id], "seg-opened")
+              + pair("Closed", closedM[b.id], "seg-closed")
+              + "</div>";
+          });
+          document.getElementById("monthBuckets").innerHTML = bh;
+        })();
 
         var t = '<thead><tr><th>Date</th><th>Opened (net)</th><th>Closed</th><th>Created + closed</th><th>Gross openings</th><th>Open — end of day</th><th>Close to closing — EOD</th><th>Untouched — EOD</th></tr></thead><tbody>';
         rows.forEach(function (h) {
